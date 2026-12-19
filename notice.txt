@@ -5,5 +5,19 @@ Release: v2.0.5
 
 Nullstrap v2.0.5
 
-- Updated the Discord invite and repository links.
-- Added notices for warnings, announcements, and changelogs.
++ Nullstrap changelog — December 19, 2026
+
++ Discord
++ Added Discord SDK account linking, with the linked account and avatar shown in settings.
++ Updated Discord Rich Presence to use Discord's SDK.
++ Fixed navigation lifecycle and gateway connection handling.
++ Added gateway diagnostics and improved session handling.
+- Removed the Discord client picker.
+
++ Notices
++ Added an in-app release notice dialog backed by the repository's notice.txt.
++ Improved notice checks with cache-busting and logging.
++ Updated the notice with recent changes.
+
++ Other
++ Updated outdated Discord invite and GitHub profile links.
