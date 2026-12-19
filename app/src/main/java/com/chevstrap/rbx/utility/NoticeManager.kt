@@ -1,6 +1,7 @@
 package com.chevstrap.rbx.utility
 
 import android.content.Context
+import android.util.Log
 import com.chevstrap.rbx.App
 import java.security.MessageDigest
 
@@ -23,13 +24,20 @@ data class Notice(
  */
 object NoticeManager {
 
+    private const val TAG = "NoticeManager"
     private const val PREFS_NAME = "app_notice"
     private const val KEY_FINGERPRINT = "fingerprint"
 
     /** Returns null on any fetch/parse problem so the app stays unaffected when offline. */
     fun load(fallbackRelease: String): Notice? = try {
-        parse(HTTPFetcher.getRawText(App.NOTICE_URL), fallbackRelease)
-    } catch (_: Exception) {
+        // Bust GitHub's raw-file CDN cache so edits show up on the next launch.
+        val url = "${App.NOTICE_URL}?t=${System.currentTimeMillis()}"
+        val notice = parse(HTTPFetcher.getRawText(url), fallbackRelease)
+        Log.d(TAG, "load: ${notice?.kinds} release=${notice?.release} " +
+            "fingerprint=${notice?.fingerprint?.take(8)}")
+        notice
+    } catch (e: Exception) {
+        Log.w(TAG, "load failed: ${e.message}")
         null
     }
 

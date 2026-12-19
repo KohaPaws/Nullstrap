@@ -169,9 +169,15 @@ class SettingsActivity : AppCompatActivity() {
                 NoticeManager.load(BuildConfig.VERSION_NAME)
             }
             if (generation != noticeCheckGeneration || isFinishing || isDestroyed) return@launch
-            if (notice == null ||
-                NoticeManager.wasShown(this@SettingsActivity, notice.fingerprint)
-            ) return@launch
+            if (notice == null) {
+                android.util.Log.d("NoticeManager", "No notice to show")
+                return@launch
+            }
+            if (NoticeManager.wasShown(this@SettingsActivity, notice.fingerprint)) {
+                android.util.Log.d("NoticeManager", "Notice already acknowledged")
+                return@launch
+            }
+            android.util.Log.d("NoticeManager", "Showing notice")
             showNotice(notice)
         }
     }
