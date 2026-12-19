@@ -35,6 +35,7 @@ object DiscordAccount {
     private var avatarCache: Pair<String, Bitmap>? = null
     @Volatile private var fetching = false
     @Volatile private var profileRetryAfter = 0L
+    @Volatile private var lastGatewayAuthenticatedToken: String? = null
     @Volatile var profileFromCache = false
         private set
     val profileLoadFailed: Boolean
@@ -71,6 +72,7 @@ object DiscordAccount {
     }
 
     fun setToken(token: String) {
+        lastGatewayAuthenticatedToken = null
         if (token.isNotEmpty() && PrefsManager.isOAuth2Mode()) {
             CustomWatcher.stopRpc()
             PrefsManager.setDiscordAuthMode(PrefsManager.AUTH_MODE_WEBVIEW)
@@ -174,6 +176,7 @@ object DiscordAccount {
     }
 
     fun logout() {
+        lastGatewayAuthenticatedToken = null
         CustomWatcher.stopRpc()
         PrefsManager.clearDiscordSession()
         if (PrefsManager.isSdkMode()) {
@@ -400,6 +403,7 @@ object DiscordAccount {
             val disc = info?.optString("discriminator").orEmpty()
                 .let { if (it.isBlank() || it == "0") "" else it }
             App.userData = "$username#$disc#$avatarUrl"
+            lastGatewayAuthenticatedToken = token
             profileFromCache = false
             saveProfileCache(User(username, disc, avatarUrl))
             profileRetryAfter = 0L
@@ -450,6 +454,9 @@ object DiscordAccount {
             finish(info)
         }
     }
+
+    fun matchesLastGatewayProfileToken(token: String): Boolean? =
+        lastGatewayAuthenticatedToken?.let { it == token }
 
     fun loadAvatar(url: String, size: Int = 128, onLoaded: (Bitmap?) -> Unit) {
         avatarCache?.takeIf { it.first == url }?.let { cached ->

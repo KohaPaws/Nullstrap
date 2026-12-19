@@ -1332,6 +1332,11 @@ class DiscordWsImplementation {
             listener?.onDiagnostic("Gateway WebSocket closing: code=$code")
             isReady = false
             stopHeartbeat()
+            // Reply to the peer's close frame so OkHttp can deliver onClosed.
+            // Without this, the READY timer masks terminal authentication errors.
+            if (!webSocket.close(code, null)) {
+                webSocket.cancel()
+            }
         }
 
         override fun onClosed(

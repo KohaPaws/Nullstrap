@@ -910,7 +910,10 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode()) {
             DiscordSocialPresence.update(presence)
         } else {
-            gateway.setSession(PrefsManager.getToken(), PrefsManager.getStatus())
+            val token = PrefsManager.getToken()
+            val matchesProfile = com.chevstrap.rbx.utility.DiscordAccount.matchesLastGatewayProfileToken(token)
+            App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway token matches successful profile login: ${matchesProfile ?: "unknown"}")
+            gateway.setSession(token, PrefsManager.getStatus())
             gateway.setRPC(presence)
         }
     }

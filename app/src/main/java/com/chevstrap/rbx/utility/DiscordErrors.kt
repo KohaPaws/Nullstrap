@@ -120,8 +120,7 @@ object DiscordErrors {
         ) {
             return if (httpCode == 4004 || lower.contains("4004")) {
                 "Discord rejected the gateway authentication (code 4004). " +
-                        "The session may be expired or revoked, or this account may not be an " +
-                        "approved tester for the Rich Presence app. Reconnect or check tester access."
+                        "The session may be invalid, expired, or revoked. Reconnect your Discord account."
             } else {
                 "Discord session expired or was revoked. Reconnect your Discord account."
             }

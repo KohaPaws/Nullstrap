@@ -74,7 +74,7 @@ class DiscordErrorsTest {
 
         val gateway = DiscordErrors.friendly("Authentication failed", 4004)
         assertTrue(gateway.contains("4004"))
-        assertTrue(gateway.contains("approved tester"))
+        assertTrue(gateway.contains("Reconnect"))
     }
 
     @Test
