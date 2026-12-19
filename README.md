@@ -51,7 +51,7 @@ A third-party Android launcher and utility for Roblox, based on [Chevstrap](http
 ## Setup Notes
 
 - **Official downloads only:** Install Nullstrap only from this repository's releases.
-- **Discord RPC:** Rich Presence uses a Discord Gateway connection. Only enable it if you understand and accept the risk.
+- **Discord RPC:** Rich Presence uses SDK and requires the Discord app from Play Store or Authorizing our bot.
 - **Permissions/access:** Some features may require Shizuku/root or a compatible virtual space depending on your device and setup.
 - **Virtual spaces:** If you use a virtual space (for example Dualspace), configure it properly for your Roblox client.
 - **Server rejoin:** Game History can only rejoin servers that are still available.
