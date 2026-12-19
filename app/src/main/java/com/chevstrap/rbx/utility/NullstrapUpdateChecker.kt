@@ -4,8 +4,8 @@ import com.chevstrap.rbx.BuildConfig
 import org.json.JSONObject
 
 object NullstrapUpdateChecker {
-    const val RELEASE_URL = "https://github.com/BlackManBusting3/Nullstrap/releases/latest"
-    private const val API = "https://api.github.com/repos/BlackManBusting3/Nullstrap"
+    const val RELEASE_URL = "https://github.com/KohaPaws/Nullstrap/releases/latest"
+    private const val API = "https://api.github.com/repos/KohaPaws/Nullstrap"
 
     fun latestRelease(): String? {
         val release = HTTPFetcher.getJson("$API/releases/latest", mapOf("User-Agent" to "Nullstrap/${BuildConfig.VERSION_NAME}")) as? JSONObject ?: return null
