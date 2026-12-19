@@ -164,8 +164,12 @@ class DiscordWsImplementation {
 
     @Synchronized
     fun startUserInfo(callback: (JSONObject?) -> Unit) {
+        if (isReady && isRunning && !isStopping) {
+            callback(getUserInfo())
+            return
+        }
         userInfoCallback = callback
-        connectionMode = ConnectionMode.USER_INFO
+        connectionMode = ConnectionMode.RPC
         startConnection()
     }
 
@@ -227,6 +231,9 @@ class DiscordWsImplementation {
             if (!isRunning) {
                 startConnection()
                 return
+            }
+            if (isReady) {
+                listener?.onDiagnostic("Gateway reusing authenticated connection for Rich Presence")
             }
         }
 
@@ -1227,19 +1234,9 @@ class DiscordWsImplementation {
             reconnectDelay =
                 INITIAL_RECONNECT_DELAY
 
-            if (
-                connectionMode ==
-                ConnectionMode.USER_INFO
-            ) {
-                userInfoCallback?.invoke(
-                    getUserInfo()
-                )
-
-                userInfoCallback = null
-
-                stopConnection()
-                return
-            }
+            val callback = userInfoCallback
+            userInfoCallback = null
+            callback?.invoke(getUserInfo())
 
             listener?.onReady(
                 getUserInfo()
@@ -1265,19 +1262,9 @@ class DiscordWsImplementation {
                 getUserInfo()
             )
 
-            if (
-                connectionMode ==
-                ConnectionMode.USER_INFO
-            ) {
-                userInfoCallback?.invoke(
-                    getUserInfo()
-                )
-
-                userInfoCallback = null
-
-                stopConnection()
-                return
-            }
+            val callback = userInfoCallback
+            userInfoCallback = null
+            callback?.invoke(getUserInfo())
 
             sendPendingPresence()
         }

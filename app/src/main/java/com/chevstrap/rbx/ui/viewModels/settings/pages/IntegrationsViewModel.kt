@@ -130,6 +130,7 @@ class IntegrationsViewModel {
             if (normalized == PrefsManager.getDiscordAuthMode()) return
 
             CustomWatcher.stopRpc()
+            DiscordAccount.gateway.clearSession()
             PrefsManager.setDiscordAuthMode(normalized)
             if (PrefsManager.isSdkMode()) {
                 (App.savedSettingsActivity as? android.app.Activity)?.let {

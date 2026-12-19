@@ -1,7 +1,6 @@
 package com.chevstrap.rbx.integrations
 
 import chevstrap.gateway.DiscordWsImplementation
-import chevstrap.gateway.DiscordWsManager
 import chevstrap.preference.PrefsManager
 import com.chevstrap.rbx.App
 import com.chevstrap.rbx.enums.ServerType
@@ -35,7 +34,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
     private val externalAssetFetcher = ExternalAssetFetcher()
-    private val gateway = DiscordWsManager().apply {
+    private val gateway = com.chevstrap.rbx.utility.DiscordAccount.gateway.apply {
         setListener(object : DiscordWsImplementation.DiscordWsListener {
             override fun onReady(user: JSONObject?) {
                 App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway ready")
@@ -954,7 +953,6 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
 
         DiscordSocialPresence.clear()
         gateway.clearRPC()
-        gateway.stopRPC()
     }
 
     fun resumeRPC() {
@@ -1013,6 +1011,7 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         }
 
         stopRPC()
+        gateway.setListener(null)
 
         isDisposed = true
         isVisible = false
