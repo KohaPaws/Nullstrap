@@ -7,8 +7,3 @@ Nullstrap v2.0.5
 
 - Updated the Discord invite and repository links.
 - Added notices for warnings, announcements, and changelogs.
-- Removed Webview sign in and switched to a proper RPC integration using SDK
-- Refactored app memory usage
-- Improved Roblox Log Reading
-- Improved RPC update speeds
-- Test

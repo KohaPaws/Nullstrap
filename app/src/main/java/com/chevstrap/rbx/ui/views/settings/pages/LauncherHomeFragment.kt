@@ -53,20 +53,24 @@ class LauncherHomeFragment : Fragment() {
     private var rpcBadge: TextView? = null
     private var appBadge: TextView? = null
     private var accessBadge: TextView? = null
+    private var discordErrorRow: LinearLayout? = null
     private var appInfoPanel: LinearLayout? = null
     private var resumedOnce = false
     private var recentGamesContainer: LinearLayout? = null
     private var recentGamesGeneration = 0
     private var setupPromptPending = false
-    private val rpcListener: () -> Unit = { renderRpcBadge() }
+    private val rpcListener: () -> Unit = {
+        renderRpcBadge()
+        renderDiscordError()
+    }
     private var discordRow: LinearLayout? = null
     private val discordListener: () -> Unit = {
         renderDiscordRow()
         renderRpcBadge()
+        renderDiscordError()
     }
 
     private val activityListener: (Boolean) -> Unit = { enabled ->
-        rpcToggle?.setEnabled(enabled)
         if (!enabled) setRpcExpanded(false)
     }
 
@@ -108,6 +112,7 @@ class LauncherHomeFragment : Fragment() {
         rpcBadge = null
         appBadge = null
         accessBadge = null
+        discordErrorRow = null
         appInfoPanel = null
         resumedOnce = false
         rpcToggle = null
@@ -162,15 +167,26 @@ class LauncherHomeFragment : Fragment() {
     private fun renderRpcBadge() {
         val ctx = context ?: return
         val badge = rpcBadge ?: return
-        val (text, color) = when (RpcStatus.current()) {
-            RpcStatus.State.DISABLED -> "RPC off" to FluentTheme.SUBTLE
-            RpcStatus.State.SIGNED_OUT -> "RPC signed out" to FluentTheme.WARNING
-            RpcStatus.State.IDLE, RpcStatus.State.CHECKING -> "RPC checking" to FluentTheme.SUBTLE
-            RpcStatus.State.CONNECTING -> "RPC connecting" to FluentTheme.WARNING
-            RpcStatus.State.CONNECTED -> "RPC ready" to FluentTheme.SUCCESS
-            RpcStatus.State.FAILED -> "RPC offline" to FluentTheme.DANGER
+        val state = RpcStatus.current()
+        val hasError = !RpcStatus.displayError.isNullOrBlank()
+        val (text, color) = when {
+            hasError && state != RpcStatus.State.CONNECTED && state != RpcStatus.State.DISABLED ->
+                "RPC error" to FluentTheme.DANGER
+            state == RpcStatus.State.DISABLED -> "RPC off" to FluentTheme.SUBTLE
+            state == RpcStatus.State.SIGNED_OUT -> "RPC signed out" to FluentTheme.WARNING
+            state == RpcStatus.State.IDLE || state == RpcStatus.State.CHECKING -> "RPC checking" to FluentTheme.SUBTLE
+            state == RpcStatus.State.CONNECTING -> "RPC connecting" to FluentTheme.WARNING
+            state == RpcStatus.State.CONNECTED -> "RPC ready" to FluentTheme.SUCCESS
+            else -> "RPC offline" to FluentTheme.DANGER
         }
         LauncherSampleUi.setStatusBadge(ctx, badge, text, color)
+    }
+
+    private fun renderDiscordError() {
+        val row = discordErrorRow ?: return
+        val error = RpcStatus.displayError
+        row.visibility = if (error.isNullOrBlank()) View.GONE else View.VISIBLE
+        row.findViewWithTag<TextView>(LauncherSampleUi.SUBTITLE_TAG)?.text = error.orEmpty()
     }
 
     private fun refreshHeroBadges() {
@@ -345,6 +361,22 @@ class LauncherHomeFragment : Fragment() {
         DiscordAccount.ensureLoaded()
     }
 
+    fun addDiscordErrorRow() {
+        val ctx = requireContext()
+        val error = RpcStatus.displayError
+        val row = LauncherSampleUi.row(
+            ctx,
+            ctx.getString(R.string.menu_integrations_discord_error_title),
+            error?.takeIf { it.isNotBlank() } ?: " ",
+            R.drawable.lucide_triangle_alert,
+            null,
+            iconColor = FluentTheme.DANGER
+        )
+        row.visibility = if (error.isNullOrBlank()) View.GONE else View.VISIBLE
+        discordErrorRow = row
+        attach(row)
+    }
+
     private fun renderDiscordRow() {
         val row = discordRow ?: return
         val identity = NullUiRows.discordIdentity(row.context)
@@ -382,14 +414,40 @@ class LauncherHomeFragment : Fragment() {
         val panel = LauncherSampleUi.expanderPanel(ctx)
         rpcPanel = panel
 
-        val holder = LauncherSampleUi.switch(ctx, try { toggleMethod.get() } catch (_: Exception) { false }) { checked ->
+        lateinit var holder: LauncherSampleUi.SwitchHolder
+        holder = LauncherSampleUi.switch(ctx, try { toggleMethod.get() } catch (_: Exception) { false }) { checked ->
+            if (checked && !NullUiRows.integrationsViewModel.activityTrackerEnabled) {
+                holder.setChecked(false, notify = false)
+                com.chevstrap.rbx.ui.views.customDialogs.FluentDialog.showContent(
+                    activity = requireActivity(),
+                    title = "Enable activity tracking?",
+                    subtitle = "Show Game Activity requires activity tracking. Enable it now?",
+                    body = View(ctx),
+                    primaryText = "Enable",
+                    secondaryText = "Cancel",
+                    onPrimary = {
+                        NullUiRows.integrationsViewModel.activityTrackerEnabled = true
+                        toggles.get("activity_tracking")?.setChecked(true, notify = false)
+                        toggles.notify("activity_tracking", true)
+                        toggleMethod.set(true)
+                        App.saveConfigIfChanged()
+                        holder.setChecked(toggleMethod.get(), notify = false)
+                        toggles.notify("discord_show_game_activity", toggleMethod.get())
+                        RpcStatus.probe()
+                        renderRpcBadge()
+                        true
+                    }
+                )
+                return@switch
+            }
             try { toggleMethod.set(checked) } catch (_: Exception) {}
-            toggles.notify("discord_show_game_activity", checked)
-            if (!checked) setRpcExpanded(false)
+            holder.setChecked(toggleMethod.get(), notify = false)
+            toggles.notify("discord_show_game_activity", toggleMethod.get())
+            if (!toggleMethod.get()) setRpcExpanded(false)
             RpcStatus.probe()
             renderRpcBadge()
         }
-        toggles.addSwitch("discord_show_game_activity", holder, "activity_tracking", NullUiRows.integrationsViewModel.activityTrackerEnabled)
+        toggles.addSwitch("discord_show_game_activity", holder, null)
         rpcToggle = holder
 
         val expand = LauncherSampleUi.iconButton(ctx, R.drawable.lucide_chevron_down, FluentTheme.MUTED) { setRpcExpanded(panel.visibility != View.VISIBLE) }

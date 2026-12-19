@@ -39,7 +39,7 @@ data class ConfigData(
     var fpsUnlockCap: String = "120",
     var performanceMode: String = "fps_unlock",
     var discordSetOnlineStatus: String = "online",
-    var discordAllowCustomPresence: Boolean = false,
+    var discordAllowCustomPresence: Boolean = true,
     var discordVerifiedCustomPresenceOnly: Boolean = false,
     var autoexecuteDir: String = "/storage/emulated/0/Delta/Autoexecute",
     var autoexecuteTreeUri: String = "",

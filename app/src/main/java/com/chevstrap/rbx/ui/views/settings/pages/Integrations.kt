@@ -138,6 +138,16 @@ object Integrations {
             parentLayout,
             ResourceManagerEx.getStringOrEmpty(
                 context,
+                R.string.menu_discord_account_title
+            )
+        )
+
+        fragment.addDiscordErrorRow(parentLayout)
+
+        fragment.addSection(
+            parentLayout,
+            ResourceManagerEx.getStringOrEmpty(
+                context,
                 R.string.menu_integrations_section_discord_gateway
             )
         )
@@ -200,7 +210,7 @@ object Integrations {
                 viewModel,
                 IntegrationsViewModel::showGameActivity
             ),
-            "enable_activity_tracking"
+            null
         )
 
         fragment.addToggle(

@@ -65,7 +65,7 @@ A third-party Android launcher and utility for Roblox, based on [Chevstrap](http
 - Familiarity with Gradle and Kotlin
 
 ### Build locally
-git clone ⁦https://github.com/BlackManBusting3/Nullstrap.git⁩
+git clone ⁦https://github.com/KohaPaws/Nullstrap.git⁩
 cd Nullstrap
 ./gradlew assembleDebug
 
@@ -94,13 +94,13 @@ The server may be expired, closed, or reserved. Only active, joinable servers ca
 
 This project is licensed under the [MIT License](LICENSE).
 
-[badge-repo-license]: https://img.shields.io/github/license/BlackManBusting3/Nullstrap?style=flat-square&color=7C5CFC
-[badge-repo-downloads]: https://img.shields.io/github/downloads/BlackManBusting3/Nullstrap/latest/total?style=flat-square&color=7C5CFC
-[badge-repo-downloads-total]: https://img.shields.io/github/downloads/BlackManBusting3/Nullstrap/total?style=flat-square&color=7C5CFC
-[badge-repo-latest]: https://img.shields.io/github/v/release/BlackManBusting3/Nullstrap?style=flat-square&color=7C5CFC
-[badge-repo-stars]: https://img.shields.io/github/stars/BlackManBusting3/Nullstrap?style=flat-square&color=7C5CFC
+[badge-repo-license]: https://img.shields.io/github/license/KohaPaws/Nullstrap?style=flat-square&color=7C5CFC
+[badge-repo-downloads]: https://img.shields.io/github/downloads/KohaPaws/Nullstrap/latest/total?style=flat-square&color=7C5CFC
+[badge-repo-downloads-total]: https://img.shields.io/github/downloads/KohaPaws/Nullstrap/total?style=flat-square&color=7C5CFC
+[badge-repo-latest]: https://img.shields.io/github/v/release/KohaPaws/Nullstrap?style=flat-square&color=7C5CFC
+[badge-repo-stars]: https://img.shields.io/github/stars/KohaPaws/Nullstrap?style=flat-square&color=7C5CFC
 
-[repo-license]: https://github.com/BlackManBusting3/Nullstrap/blob/main/LICENSE
-[repo-releases]: https://github.com/BlackManBusting3/Nullstrap/releases
-[repo-latest]: https://github.com/BlackManBusting3/Nullstrap/releases/latest
-[repo-stargazer]: https://github.com/BlackManBusting3/Nullstrap/stargazers
+[repo-license]: https://github.com/KohaPaws/Nullstrap/blob/main/LICENSE
+[repo-releases]: https://github.com/KohaPaws/Nullstrap/releases
+[repo-latest]: https://github.com/KohaPaws/Nullstrap/releases/latest
+[repo-stargazer]: https://github.com/KohaPaws/Nullstrap/stargazers

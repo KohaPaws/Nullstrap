@@ -146,6 +146,8 @@
     <string name="enums_presets_integrations_discord_online_status_do_not_disturb">Do Not Disturb</string>
     <string name="enums_presets_integrations_discord_online_status_idle">Idle</string>
     <string name="enums_presets_integrations_discord_online_status_online">Online</string>
+    <string name="enum_discord_auth_mode_webview">Account Login (WebView)</string>
+    <string name="enum_discord_auth_mode_oauth2">Discord OAuth2</string>
     <string name="enum_dynamic_island_position_bottom_center">Bottom center</string>
     <string name="enum_dynamic_island_position_top_center">Top center</string>
     <string name="enums_presets_integrations_overlay_position_bottom_left">Bottom left</string>
@@ -211,6 +213,11 @@
     <string name="menu_integrations_rovalra_server_counts_description">Enter a Roblox Place ID to see live server counts and tracked versions by region.</string>
     <string name="menu_integrations_section_discord_rich_presence">Discord Rich Presence</string>
     <string name="menu_integrations_section_discord_gateway">Discord Gateway</string>
+    <string name="menu_integrations_discord_auth_mode_title">Discord sign-in mode</string>
+    <string name="menu_integrations_discord_auth_mode_description">Choose how Nullstrap signs in to Discord. Switching modes disconnects the active Rich Presence session.</string>
+    <string name="menu_integrations_discord_disconnect_title">Disconnect Discord</string>
+    <string name="menu_integrations_discord_disconnect_description">Clear the saved Discord session, stop Rich Presence updates, and remove cached account data.</string>
+    <string name="menu_integrations_discord_error_title">Discord error</string>
     <string name="menu_integrations_section_overlays">Overlays</string>
     <string name="menu_integrations_show_game_activity_description">The Roblox game you\'re playing will be shown on your Discord profile.</string>
     <string name="menu_integrations_show_game_activity_title">Show game activity</string>

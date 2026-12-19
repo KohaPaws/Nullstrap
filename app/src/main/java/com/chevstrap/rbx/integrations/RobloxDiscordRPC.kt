@@ -1,7 +1,5 @@
 package com.chevstrap.rbx.integrations
 
-import chevstrap.gateway.DiscordWsImplementation
-import chevstrap.gateway.DiscordWsManager
 import chevstrap.preference.PrefsManager
 import com.chevstrap.rbx.App
 import com.chevstrap.rbx.enums.ServerType
@@ -12,9 +10,9 @@ import com.chevstrap.rbx.models.chevstrapRPC.Buttons
 import com.chevstrap.rbx.models.chevstrapRPC.Metadata
 import com.chevstrap.rbx.models.chevstrapRPC.Timestamps
 import com.chevstrap.rbx.models.entities.ActivityData
-import com.chevstrap.rbx.models.entities.ExternalAssetFetcher
 import com.chevstrap.rbx.models.entities.UserDetails
 import com.chevstrap.rbx.utility.Thumbnails
+import com.chevstrap.rbx.utility.DiscordExternalAssets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,12 +31,6 @@ import java.util.concurrent.ConcurrentMap
 import kotlin.time.Duration.Companion.milliseconds
 
 class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
-    private val externalAssetFetcher =
-        ExternalAssetFetcher()
-
-    private var discordRichPresence: DiscordWsManager? =
-        DiscordWsManager()
-
     private val presenceScope =
         CoroutineScope(
             SupervisorJob() + Dispatchers.IO
@@ -57,7 +49,6 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
     @Volatile
     private var isStopped = false
     private var isVisible = true
-    private var discordReady = false
 
     private var currentPresence: String? = null
     private var currentGameStartTime: Long? = null
@@ -94,8 +85,7 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
 
     companion object {
         const val APPLICATION_ID =
-            "1530730297967120534"
-
+            "1583574915775332394"
         private const val MAX_THUMBNAIL_CACHE_SIZE =
             100
 
@@ -130,88 +120,7 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
     fun isVisibleState(): Boolean =
         isVisible
 
-    private fun registerListener() {
-        discordRichPresence?.setListener(
-            object :
-                DiscordWsImplementation.DiscordWsListener {
-
-                override fun onReady(
-                    user: JSONObject?
-                ) {
-                    discordReady = true
-                    RpcStatus.setLive(RpcStatus.State.CONNECTED)
-
-                    App.logger.writeLine(
-                        "RobloxDiscordRPC::onReady",
-                        "Received ready from user ${user?.optString("username")}"
-                    )
-
-                    updatePresence()
-                }
-
-                override fun onPresenceUpdate() {
-                }
-
-                override fun onError(
-                    message: String,
-                    throwable: Throwable?
-                ) {
-                    App.logger.writeLine(
-                        "RobloxDiscordRPC::onError",
-                        "An RPC error occurred - $message"
-                    )
-
-                    throwable?.let {
-                        if (it is Exception) {
-                            App.logger.writeException(
-                                "Discord RPC error",
-                                it
-                            )
-                        } else {
-                            App.logger.writeLine(
-                                "Discord RPC error",
-                                it.toString()
-                            )
-                        }
-                    }
-                }
-
-                override fun onConnectionEstablished() {
-                    discordReady = false
-                    RpcStatus.setLive(RpcStatus.State.CONNECTING)
-
-                    App.logger.writeLine(
-                        "RobloxDiscordRPC::onConnectionEstablished",
-                        "Discord gateway connection established"
-                    )
-                }
-
-                override fun onConnectionFailed() {
-                    App.logger.writeLine("RobloxDiscordRPC::onConnectionFailed", "Gateway connection failed")
-                    discordReady = false
-                    RpcStatus.setLive(RpcStatus.State.FAILED)
-                }
-
-                override fun onClose(
-                    reason: String,
-                    code: Int
-                ) {
-                    App.logger.writeLine("RobloxDiscordRPC::onClose", "Gateway closed: code=$code, reason=$reason")
-                    discordReady = false
-                    RpcStatus.setLive(if (code == 4004) RpcStatus.State.FAILED else RpcStatus.State.CONNECTING)
-                }
-            }
-        )
-    }
-
-    init {
-        discordRichPresence?.setSession(
-            PrefsManager.getToken(),
-            PrefsManager.getStatus()
-        )
-
-        registerListener()
-    }
+    private fun presenceApplicationId(): String = APPLICATION_ID
 
     fun setCurrentGame() {
         if (
@@ -387,7 +296,7 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
                             name = "Roblox",
                             type = 0,
                             applicationId =
-                                APPLICATION_ID,
+                                presenceApplicationId(),
                             createdAt =
                                 System.currentTimeMillis(),
                             details =
@@ -599,8 +508,10 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         if (!hideJoin) {
             buttons += "Join Server"
 
-            urls +=
-                activityData.getInviteDeeplink("")
+            val deeplink = activityData.getInviteDeeplink("")
+            urls += if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode()) {
+                deeplink.replaceFirst("roblox://experiences/start", "https://www.roblox.com/games/start")
+            } else deeplink
         }
 
         buttons += "See game page"
@@ -841,11 +752,16 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
 
         currentCoroutineContext().ensureActive()
 
-        val result =
-            externalAssetFetcher.fetchMPOfUrl(
-                APPLICATION_ID,
-                url
-            )
+        val externalUrl = DiscordExternalAssets.publicHttpsUrl(url)
+        val result = if (externalUrl != null) {
+            externalUrl
+        } else if (url.startsWith("http://", ignoreCase = true) ||
+            url.startsWith("https://", ignoreCase = true)
+        ) {
+            null
+        } else {
+            url
+        }
 
         if (!result.isNullOrBlank()) {
             addToThumbnailCache(
@@ -932,14 +848,19 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
             "Sending Rich Presence: $presence"
         )
 
-        discordRichPresence?.setRPC(
-            presence
-        )
+        sendPresence(presence)
+    }
+
+    private fun sendPresence(presence: String) {
+        if (!PrefsManager.hasDiscordSession()) {
+            return
+        }
+        DiscordSocialPresence.update(presence)
     }
 
     private fun clearRPC() {
         currentPresence = null
-        discordRichPresence?.clearRPC()
+        DiscordSocialPresence.clear()
     }
 
     fun stopRPC() {
@@ -963,13 +884,12 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         currentPresence = null
         currentGameStartTime = null
         cachedIcons = null
+        thumbnailCache.clear()
 
         resetCustomPresence()
-        discordReady = false
         RpcStatus.setLive(RpcStatus.State.IDLE)
 
-        discordRichPresence?.clearRPC()
-        discordRichPresence?.stopRPC()
+        DiscordSocialPresence.clear()
     }
 
     fun resumeRPC() {
@@ -989,11 +909,6 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         App.logger.writeLine(
             "RobloxDiscordRPC::resumeRPC",
             "Discord Rich Presence resumed"
-        )
-
-        discordRichPresence?.setSession(
-            PrefsManager.getToken(),
-            PrefsManager.getStatus()
         )
 
         if (
@@ -1038,8 +953,6 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         isVisible = false
 
         thumbnailCache.clear()
-
-        discordRichPresence = null
 
         presenceScope.cancel()
         visibilityScope.cancel()

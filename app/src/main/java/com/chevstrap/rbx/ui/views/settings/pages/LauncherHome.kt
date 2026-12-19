@@ -102,6 +102,7 @@ object LauncherHome {
         )
 
         fragment.addDiscordAccountRow(MethodAction { integrations.myDiscordAccountPage() })
+        fragment.addDiscordErrorRow()
 
         fragment.addRpcRowWithSettings(
             NullUiRows.string(

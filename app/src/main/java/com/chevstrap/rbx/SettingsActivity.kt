@@ -33,7 +33,8 @@ import com.chevstrap.rbx.ui.views.settings.pages.LauncherHomeFragment
 import com.chevstrap.rbx.ui.views.settings.pages.IntegrationsFragment
 import com.chevstrap.rbx.ui.views.settings.pages.LogViewerFragment
 import com.chevstrap.rbx.ui.views.settings.pages.LogsFragment
-import com.chevstrap.rbx.ui.views.settings.pages.LoginWebFragment
+import com.chevstrap.rbx.ui.views.settings.pages.DiscordSdkFragment
+import com.chevstrap.rbx.ui.views.settings.pages.DiscordOAuthCallbackFragment
 import com.chevstrap.rbx.ui.views.settings.pages.GamesHistoryFragment
 import com.chevstrap.rbx.ui.views.settings.pages.PlaytimeStatsFragment
 import com.chevstrap.rbx.ui.views.settings.pages.SettingsHomeFragment
@@ -42,6 +43,9 @@ import com.chevstrap.rbx.ui.views.settings.SettingsScreen
 import com.chevstrap.rbx.ui.viewModels.settings.SettingsScreenViewModel
 import com.chevstrap.rbx.utility.AppPermissions
 import com.chevstrap.rbx.utility.DiscordAccount
+import com.chevstrap.rbx.utility.DiscordOAuth
+import com.chevstrap.rbx.utility.Notice
+import com.chevstrap.rbx.utility.NoticeManager
 import com.chevstrap.rbx.utility.NullstrapUpdateChecker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -59,10 +63,15 @@ class SettingsActivity : AppCompatActivity() {
     private var overlayPermissionRequested = false
     private var updateCheckGeneration = 0
     private var updateWarningPending = false
+    private var noticeCheckGeneration = 0
+    private var noticeCheckPending = false
     private var unfinishedCheckGeneration = 0
+    private var handledOAuthCallback: String? = null
+    private var pendingPageTransition: Pair<String, String?>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.chevstrap.rbx.integrations.DiscordSocialPresence.initialize(this)
 
         setContentView(R.layout.settings)
         applySystemBarInsets()
@@ -94,6 +103,32 @@ class SettingsActivity : AppCompatActivity() {
         setupBackButton()
         updateWarningPending = savedInstanceState == null
         refreshUpdateIndicator()
+        noticeCheckPending = savedInstanceState == null
+        refreshNotice()
+        handleOAuthCallbackIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleOAuthCallbackIntent(intent)
+    }
+
+    private fun handleOAuthCallbackIntent(intent: Intent?) {
+        val uri = intent?.data
+        if (!DiscordOAuth.isOAuthCallback(uri)) return
+
+        val callback = uri.toString()
+        if (callback == handledOAuthCallback) return
+        handledOAuthCallback = callback
+
+        window.decorView.post {
+            if (isFinishing || isDestroyed) return@post
+            if (viewModel.currentPage == SettingsScreenViewModel.PAGE_OAUTH_CALLBACK) {
+                viewModel.setPage(SettingsScreenViewModel.PAGE_LAUNCHER, null)
+            }
+            movePage(SettingsScreenViewModel.PAGE_OAUTH_CALLBACK, callback)
+        }
     }
 
     fun refreshUpdateIndicator() {
@@ -125,14 +160,68 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private fun refreshNotice() {
+        if (!noticeCheckPending) return
+        noticeCheckPending = false
+        val generation = ++noticeCheckGeneration
+        lifecycleScope.launch {
+            val notice = withContext(Dispatchers.IO) {
+                NoticeManager.load(BuildConfig.VERSION_NAME)
+            }
+            if (generation != noticeCheckGeneration || isFinishing || isDestroyed) return@launch
+            if (notice == null) {
+                android.util.Log.d("NoticeManager", "No notice to show")
+                return@launch
+            }
+            if (NoticeManager.wasShown(this@SettingsActivity, notice.fingerprint)) {
+                android.util.Log.d("NoticeManager", "Notice already acknowledged")
+                return@launch
+            }
+            android.util.Log.d("NoticeManager", "Showing notice")
+            showNotice(notice)
+        }
+    }
+
+    private fun showNotice(notice: Notice) {
+        FluentDialog.showContent(
+            activity = this,
+            title = "${notice.kinds.joinToString(" + ")} - ${notice.release}",
+            body = warningBody(notice.body).apply { setTextIsSelectable(true) },
+            primaryText = "OK",
+            onPrimary = {
+                NoticeManager.markShown(this@SettingsActivity, notice.fingerprint)
+                true
+            }
+        ).apply {
+            setCancelable(false)
+            setCanceledOnTouchOutside(false)
+        }
+    }
+
     private fun checkUnfinishedBuild(release: String) {
         val generation = ++unfinishedCheckGeneration
-        val token = chevstrap.preference.PrefsManager.getToken()
-        if (token.isBlank()) {
+        if (!chevstrap.preference.PrefsManager.hasDiscordSession() ||
+            chevstrap.preference.PrefsManager.isSdkMode()
+        ) {
             showUnfinishedReleaseWarning(release, allowIgnore = true)
             return
         }
         lifecycleScope.launch {
+            val header = withContext(Dispatchers.IO) {
+                val token = runCatching { DiscordOAuth.ensureValidDiscordTokenSync() }.getOrDefault("")
+                if (token.isBlank()) {
+                    ""
+                } else if (chevstrap.preference.PrefsManager.isOAuth2Mode()) {
+                    "Bearer $token"
+                } else {
+                    token
+                }
+            }
+            if (isFinishing || isDestroyed || generation != unfinishedCheckGeneration) return@launch
+            if (header.isBlank()) {
+                showUnfinishedVerificationError()
+                return@launch
+            }
             val id = withContext(Dispatchers.IO) {
                 runCatching {
                     val connection = java.net.URL("https://discord.com/api/v10/users/@me").openConnection() as java.net.HttpURLConnection
@@ -140,14 +229,14 @@ class SettingsActivity : AppCompatActivity() {
                         connection.connectTimeout = 10000
                         connection.readTimeout = 10000
                         connection.instanceFollowRedirects = false
-                        connection.setRequestProperty("Authorization", token)
+                        connection.setRequestProperty("Authorization", header)
                         connection.setRequestProperty("User-Agent", "Nullstrap/${BuildConfig.VERSION_NAME}")
                         if (connection.responseCode != 200) null
                         else org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).optString("id").takeIf { it.isNotBlank() && it.all(Char::isDigit) }
                     } finally { connection.disconnect() }
                 }.getOrNull()
             }
-            if (isFinishing || isDestroyed || generation != unfinishedCheckGeneration || token != chevstrap.preference.PrefsManager.getToken()) return@launch
+            if (isFinishing || isDestroyed || generation != unfinishedCheckGeneration || header != chevstrap.preference.PrefsManager.getDiscordAuthorizationHeader()) return@launch
             when {
                 id == null -> showUnfinishedVerificationError()
                 NullstrapUpdateChecker.isPreviewTester(id) -> showUnfinishedTesterWarning(id)
@@ -486,7 +575,11 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     fun openDiscordAccount() {
-        movePage(if (DiscordAccount.isSignedIn) SettingsScreenViewModel.PAGE_LOGGED else SettingsScreenViewModel.PAGE_LOGIN_WEB)
+        movePage(
+            if (chevstrap.preference.PrefsManager.isSdkMode()) SettingsScreenViewModel.PAGE_LOGIN_WEB
+            else if (DiscordAccount.isSignedIn) SettingsScreenViewModel.PAGE_LOGGED
+            else SettingsScreenViewModel.PAGE_LOGIN_WEB
+        )
     }
 
     fun movePage(whatPage: String) {
@@ -566,6 +659,12 @@ class SettingsActivity : AppCompatActivity() {
         whatPage: String,
         text: String?
     ) {
+        if (isFinishing || isDestroyed || viewModel.currentPage != whatPage) return
+        if (supportFragmentManager.isStateSaved) {
+            pendingPageTransition = whatPage to text
+            return
+        }
+        pendingPageTransition = null
 
         val fragment = try {
 
@@ -689,7 +788,10 @@ class SettingsActivity : AppCompatActivity() {
                 AccountFragment()
 
             SettingsScreenViewModel.PAGE_LOGIN_WEB ->
-                LoginWebFragment()
+                DiscordSdkFragment()
+
+            SettingsScreenViewModel.PAGE_OAUTH_CALLBACK ->
+                DiscordOAuthCallbackFragment.newInstance(text.orEmpty())
 
             SettingsScreenViewModel.PAGE_GAMES_HISTORY ->
                 GamesHistoryFragment()
@@ -905,7 +1007,9 @@ class SettingsActivity : AppCompatActivity() {
 
                         SettingsScreenViewModel.PAGE_LOGS -> movePage(SettingsScreenViewModel.PAGE_SETTINGS)
 
-                        SettingsScreenViewModel.PAGE_LOGIN_WEB, SettingsScreenViewModel.PAGE_GAMES_HISTORY -> movePage(SettingsScreenViewModel.PAGE_LAUNCHER)
+                        SettingsScreenViewModel.PAGE_LOGIN_WEB,
+                        SettingsScreenViewModel.PAGE_OAUTH_CALLBACK,
+                        SettingsScreenViewModel.PAGE_GAMES_HISTORY -> movePage(SettingsScreenViewModel.PAGE_LAUNCHER)
                         SettingsScreenViewModel.PAGE_PLAYTIME -> movePage(SettingsScreenViewModel.PAGE_GAMES_HISTORY)
 
                         SettingsScreenViewModel.PAGE_LOGGED -> movePage(SettingsScreenViewModel.PAGE_LAUNCHER)
@@ -1013,6 +1117,11 @@ class SettingsActivity : AppCompatActivity() {
             } catch (_: Exception) {
             }
         }
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        pendingPageTransition?.let { (page, text) -> proceedToNextPage(page, text) }
     }
 
     override fun onRequestPermissionsResult(

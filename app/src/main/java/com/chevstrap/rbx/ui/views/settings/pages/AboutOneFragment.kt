@@ -115,31 +115,55 @@ class AboutOneFragment : Fragment() {
 
         private fun loadContributionCount(context: android.content.Context, view: TextView) {
             val preferences = context.getSharedPreferences("github_contributors", android.content.Context.MODE_PRIVATE)
-            val cached = preferences.getInt("proto_pawz_count", -1)
+            val cached = preferences.getInt("proto_pawz_all_branches_count", -1)
             fun description(count: Int) = if (count < 0) "Larper, contributions unavailable, wife" else "Larper, $count ${if (count == 1) "contribution" else "contributions"}, wife"
             view.text = description(cached)
+            if (cached >= 0 && System.currentTimeMillis() - preferences.getLong("proto_pawz_all_branches_updated", 0L) < 60 * 60_000L) return
             val target = WeakReference(view)
             avatarLoader.execute {
                 val count = try {
-                    var found: Int? = null
-                    for (page in 1..5) {
+                    val headers = mapOf("User-Agent" to "Nullstrap/${com.chevstrap.rbx.BuildConfig.VERSION_NAME}")
+                    val branches = mutableListOf<String>()
+                    var page = 1
+                    while (true) {
                         val data = com.chevstrap.rbx.utility.HTTPFetcher.getJson(
-                            "https://api.github.com/repos/KohaPaws/Nullstrap/contributors?per_page=100&page=$page",
-                            mapOf("User-Agent" to "Nullstrap/${com.chevstrap.rbx.BuildConfig.VERSION_NAME}")
-                        ) as? org.json.JSONArray ?: break
+                            "https://api.github.com/repos/KohaPaws/Nullstrap/branches?per_page=100&page=$page",
+                            headers
+                        ) as? org.json.JSONArray ?: error("Invalid branch response")
                         for (index in 0 until data.length()) {
-                            val contributor = data.optJSONObject(index) ?: continue
-                            if (contributor.optString("login").equals("proto-pawz", ignoreCase = true)) {
-                                found = contributor.optInt("contributions", 0)
-                                break
-                            }
+                            val name = data.optJSONObject(index)?.optString("name").orEmpty()
+                            check(name.isNotBlank()) { "Invalid branch name" }
+                            branches.add(name)
                         }
-                        if (found != null || data.length() < 100) break
+                        if (data.length() < 100) break
+                        check(++page <= 100) { "Too many branch pages" }
                     }
-                    found
+                    // Branches often share history; count each authored commit only once.
+                    val commits = mutableSetOf<String>()
+                    for (branch in branches) {
+                        val encoded = java.net.URLEncoder.encode(branch, "UTF-8")
+                        page = 1
+                        while (true) {
+                            val data = com.chevstrap.rbx.utility.HTTPFetcher.getJson(
+                                "https://api.github.com/repos/KohaPaws/Nullstrap/commits?author=proto-pawz&sha=$encoded&per_page=100&page=$page",
+                                headers
+                            ) as? org.json.JSONArray ?: error("Invalid commit response")
+                            for (index in 0 until data.length()) {
+                                val sha = data.optJSONObject(index)?.optString("sha").orEmpty()
+                                check(sha.isNotBlank()) { "Invalid commit SHA" }
+                                commits.add(sha)
+                            }
+                            if (data.length() < 100) break
+                            check(++page <= 100) { "Too many commit pages" }
+                        }
+                    }
+                    commits.size
                 } catch (_: Exception) { null }
                 if (count != null) {
-                    preferences.edit().putInt("proto_pawz_count", count).apply()
+                    preferences.edit()
+                        .putInt("proto_pawz_all_branches_count", count)
+                        .putLong("proto_pawz_all_branches_updated", System.currentTimeMillis())
+                        .apply()
                     avatarMain.post { target.get()?.text = description(count) }
                 }
             }

@@ -13,7 +13,10 @@ import com.chevstrap.rbx.App
 import com.chevstrap.rbx.ConfigManager
 import com.chevstrap.rbx.R
 import com.chevstrap.rbx.extensions.ResourceManagerEx
+import com.chevstrap.rbx.integrations.RpcStatus
 import com.chevstrap.rbx.ui.components.ComponentUtils
+import com.chevstrap.rbx.ui.components.ComponentAppearance
+import com.chevstrap.rbx.ui.components.FluentTheme
 import com.chevstrap.rbx.ui.components.holders.DividerResult
 import com.chevstrap.rbx.ui.components.holders.DropdownResult
 import com.chevstrap.rbx.ui.components.holders.SectionResult
@@ -32,6 +35,9 @@ class IntegrationsFragment : Fragment() {
     private val dropdownMap: MutableMap<String, DropdownResult> = mutableMapOf()
     private val childDropdownMap: MutableMap<String, MutableList<DropdownResult>> = mutableMapOf()
     private var textviewDesc: TextView? = null
+    private var discordErrorPanel: LinearLayout? = null
+    private var discordErrorMessage: TextView? = null
+    private val discordErrorListener: () -> Unit = { renderDiscordError() }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -51,6 +57,9 @@ class IntegrationsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        RpcStatus.removeListener(discordErrorListener)
+        discordErrorPanel = null
+        discordErrorMessage = null
         super.onDestroyView()
 
         for (toggle in toggleMap.values) {
@@ -174,6 +183,46 @@ class IntegrationsFragment : Fragment() {
             propagateChildren(id)
         }
 
+        if (id == "discord_show_game_activity") {
+            toggle.toggleSwitch?.setOnClickListener { view ->
+                if (!toggle.isEnabled) return@setOnClickListener
+                fun apply(value: Boolean) {
+                    method.set(value)
+                    val actual = method.get()
+                    toggle.isChecked = actual
+                    toggle.toggleSwitch?.let {
+                        ComponentAppearance.updateToggleAppearance(it, actual, true)
+                    }
+                    toggle.onToggleClick?.onClick(view, actual)
+                }
+                if (!method.get() && !App.config.data.activityTrackerEnabled) {
+                    com.chevstrap.rbx.ui.views.customDialogs.FluentDialog.showContent(
+                        activity = requireActivity(),
+                        title = "Enable activity tracking?",
+                        subtitle = "Show Game Activity requires activity tracking. Enable it now?",
+                        body = View(requireContext()),
+                        primaryText = "Enable",
+                        secondaryText = "Cancel",
+                        onPrimary = {
+                            App.config.data.activityTrackerEnabled = true
+                            App.saveConfigIfChanged()
+                            toggleMap["enable_activity_tracking"]?.let { tracker ->
+                                tracker.isChecked = true
+                                tracker.toggleSwitch?.let {
+                                    ComponentAppearance.updateToggleAppearance(it, true, tracker.isEnabled)
+                                }
+                                propagateChildren("enable_activity_tracking")
+                            }
+                            apply(true)
+                            true
+                        }
+                    )
+                } else {
+                    apply(!method.get())
+                }
+            }
+        }
+
         if (controlledParentId != null) {
             val parentToggle = toggleMap[controlledParentId]
 
@@ -254,6 +303,81 @@ class IntegrationsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val parentLayout: LinearLayout = view.findViewById(R.id.linear2)
         Integrations.addEveryPresets(requireContext(), parentLayout, this)
+    }
+
+    fun addDiscordErrorRow(parent: LinearLayout) {
+        val ctx = context ?: return
+        val panel = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(
+                LauncherSampleUi.px(ctx, 16f),
+                LauncherSampleUi.px(ctx, 12f),
+                LauncherSampleUi.px(ctx, 16f),
+                LauncherSampleUi.px(ctx, 12f)
+            )
+            background = LauncherSampleUi.rounded(
+                ctx,
+                FluentTheme.SURFACE_2,
+                FluentTheme.OVERLAY_RADIUS,
+                FluentTheme.BORDER_STRONG
+            )
+            visibility = View.GONE
+        }
+        panel.addView(
+            LauncherSampleUi.label(
+                ctx,
+                ResourceManagerEx.getStringOrEmpty(
+                    ctx,
+                    R.string.menu_integrations_discord_error_title
+                ),
+                13f,
+                FluentTheme.DANGER,
+                true
+            )
+        )
+        val message = TextView(ctx).apply {
+            textSize = 12f
+            setTextColor(FluentTheme.TEXT.toColorInt())
+            setPadding(0, LauncherSampleUi.px(ctx, 4f), 0, 0)
+        }
+        panel.addView(
+            message,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+        parent.addView(
+            panel,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(
+                    LauncherSampleUi.px(ctx, 12f),
+                    LauncherSampleUi.px(ctx, 6f),
+                    LauncherSampleUi.px(ctx, 12f),
+                    LauncherSampleUi.px(ctx, 6f)
+                )
+            }
+        )
+        discordErrorPanel = panel
+        discordErrorMessage = message
+        RpcStatus.addListener(discordErrorListener)
+        renderDiscordError()
+    }
+
+    private fun renderDiscordError() {
+        val panel = discordErrorPanel ?: return
+        val message = discordErrorMessage ?: return
+        val error = RpcStatus.displayError
+        if (error.isNullOrBlank()) {
+            panel.visibility = View.GONE
+            message.text = ""
+        } else {
+            panel.visibility = View.VISIBLE
+            message.text = error
+        }
     }
 
     private fun aStyleButton1(button: LinearLayout?) {

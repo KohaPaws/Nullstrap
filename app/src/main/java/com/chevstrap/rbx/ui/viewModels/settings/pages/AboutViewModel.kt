@@ -56,7 +56,7 @@ class AboutViewModel {
 
     companion object {
         private const val CREATOR_PROFILE_URL =
-            "https://github.com/BlackManBusting3"
+            "https://github.com/KohaPaws"
 
         private const val MS_PROFILE_URL =
             "https://github.com/mstudio45"
@@ -68,6 +68,6 @@ class AboutViewModel {
             "https://www.rovalra.com/"
 
         private const val REPOSITORY_URL =
-            "https://github.com/BlackManBusting3/Nullstrap"
+            "https://github.com/KohaPaws/Nullstrap"
     }
 }

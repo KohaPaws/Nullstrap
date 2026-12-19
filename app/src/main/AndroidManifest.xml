@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
 	<queries>
+		<package android:name="com.discord" />
 		<package android:name="com.roblox.client" />
 		<package android:name="com.roblox.client.vnggames" />
 		<package android:name="com.roblox.client.samsunggalaxy" />
@@ -42,6 +43,16 @@
 		android:requestLegacyExternalStorage="true"
 		android:usesCleartextTraffic="true"
 		android:theme="@style/AppTheme">
+		<activity
+			android:name="com.discord.socialsdk.AuthenticationActivity"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data android:scheme="discord-1583574915775332394" />
+			</intent-filter>
+		</activity>
 
 		<!-- Main Activity -->
 		<activity
@@ -59,6 +70,7 @@
 			android:configChanges="orientation|screenSize|smallestScreenSize"
 			android:exported="true"
 			android:hardwareAccelerated="true"
+			android:launchMode="singleTask"
 			android:supportsPictureInPicture="true"
 			android:theme="@style/AppTheme.FullScreen"
 			android:windowSoftInputMode="stateHidden">
@@ -66,6 +78,17 @@
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
 				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+
+			<!-- Discord OAuth2 PKCE callback from the GitHub Pages bridge -->
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data
+					android:scheme="nullstrap"
+					android:host="oauth"
+					android:pathPrefix="/callback" />
 			</intent-filter>
 
 		</activity>

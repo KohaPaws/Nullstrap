@@ -8,12 +8,15 @@ import com.chevstrap.rbx.CustomWatcher
 import com.chevstrap.rbx.R
 import com.chevstrap.rbx.SettingsActivity
 import com.chevstrap.rbx.WatcherService
+import com.chevstrap.rbx.enums.DiscordAuthMode
 import com.chevstrap.rbx.enums.DiscordStatusType
 import com.chevstrap.rbx.enums.OverlayPosition
 import com.chevstrap.rbx.extensions.ResourceManagerEx
+import com.chevstrap.rbx.integrations.RpcStatus
 import com.chevstrap.rbx.ui.Frontend
 import com.chevstrap.rbx.ui.views.customDialogs.RoValraTools
 import com.chevstrap.rbx.ui.viewModels.settings.SettingsScreenViewModel
+import com.chevstrap.rbx.utility.DiscordAccount
 import kotlin.collections.iterator
 
 class IntegrationsViewModel {
@@ -111,11 +114,42 @@ class IntegrationsViewModel {
             )
 
             if (value) {
+                RpcStatus.invalidate()
+                RpcStatus.setErrorMessage(null)
                 CustomWatcher.resumeRpc()
             } else {
                 CustomWatcher.stopRpc()
+                RpcStatus.setErrorMessage(null)
             }
         }
+
+    var discordAuthMode: String
+        get() = PrefsManager.getDiscordAuthMode()
+        set(value) {
+            val normalized = DiscordAuthMode.normalizeKey(value)
+            if (normalized == PrefsManager.getDiscordAuthMode()) return
+
+            CustomWatcher.stopRpc()
+            PrefsManager.setDiscordAuthMode(normalized)
+            if (PrefsManager.isSdkMode()) {
+                (App.savedSettingsActivity as? android.app.Activity)?.let {
+                    com.chevstrap.rbx.integrations.DiscordSocialPresence.initialize(it)
+                }
+            }
+            DiscordAccount.resetCachedState()
+            RpcStatus.resetSessionState()
+            if (PrefsManager.hasDiscordSession()) {
+                DiscordAccount.ensureLoaded()
+            }
+            App.logger.writeLine(
+                "IntegrationsViewModel",
+                "Discord auth mode changed to $normalized"
+            )
+        }
+
+    fun disconnectDiscord() {
+        DiscordAccount.logout()
+    }
 
     var activityTrackerEnabled: Boolean
         get() = App.config.data.activityTrackerEnabled
@@ -195,7 +229,7 @@ class IntegrationsViewModel {
         }
 
     private fun isUserNotLoggedDiscord(): Boolean {
-        return PrefsManager.getToken().isEmpty()
+        return !PrefsManager.hasDiscordSession()
     }
 
     private fun showDialogUserNotLoggedDiscord() {

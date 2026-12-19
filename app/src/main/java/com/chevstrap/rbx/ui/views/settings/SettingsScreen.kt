@@ -684,7 +684,7 @@ class SettingsScreen(
 
         val user = DiscordAccount.current()
         if (user == null) {
-            nameView?.text = "Loading..."
+            nameView?.text = if (DiscordAccount.profileLoadFailed) "Profile unavailable" else "Loading..."
             DiscordAccount.ensureLoaded()
             return
         }

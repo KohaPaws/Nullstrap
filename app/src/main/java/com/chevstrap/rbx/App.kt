@@ -24,9 +24,16 @@ class App : Application() {
         super.onCreate()
         appContext = applicationContext
         PrefsManager.initialize(applicationContext)
+        if (PrefsManager.isSdkInstalled() &&
+            !com.chevstrap.rbx.integrations.DiscordSdkDownload.library(this).isFile
+        ) {
+            PrefsManager.setSdkInstalled(false)
+        }
         confManager = ConfigManager.instance
 
         onStartup()
+
+        runCatching { com.chevstrap.rbx.utility.DiscordOAuth.resetSessionIfClientChanged() }
 
         PlaytimeRecorder.install()
         AfkRejoinManager.install()
@@ -46,9 +53,11 @@ class App : Application() {
         const val PROJECT_DOWNLOAD_LINK =
             "https://github.com/KohaPaws/Nullstrap/releases/latest"
         const val DISCORD_SERVER_INVITE_LINK =
-            "https://discord.gg/FTfSJfHErX"
+            "https://discord.gg/v822sD6pRF"
         const val PROJECT_WIKI =
             "https://github.com/KohaPaws/Nullstrap"
+        const val NOTICE_URL =
+            "https://raw.githubusercontent.com/KohaPaws/Nullstrap/main/notice.txt"
 
         private var _isSmallMode = false
         private var _userData = ""
