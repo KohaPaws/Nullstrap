@@ -714,6 +714,8 @@ class DiscordWsImplementation {
             ThreadLocalRandom.current()
                 .nextLong(interval)
 
+        listener?.onDiagnostic("Gateway heartbeat scheduled: interval=${interval}ms, initialDelay=${initialDelay}ms")
+
         heartbeatExecutor?.let {
             heartbeatFuture =
                 it.scheduleWithFixedDelay(
@@ -769,6 +771,7 @@ class DiscordWsImplementation {
             return false
         }
 
+        val awaitingPreviousAck = heartbeatAwaitingAck
         val sent =
             runCatching {
                 socket.send(
@@ -791,6 +794,7 @@ class DiscordWsImplementation {
                 false
             }
 
+        listener?.onDiagnostic("Gateway heartbeat: queued=$sent, previousAckPending=$awaitingPreviousAck, sequencePresent=${sequence != null}")
         if (sent) {
             heartbeatAwaitingAck = true
             lastHeartbeatSentAt =
@@ -849,7 +853,7 @@ class DiscordWsImplementation {
             }
 
             listener?.onConnectionEstablished()
-            listener?.onDiagnostic("Gateway WebSocket opened; waiting for HELLO")
+            listener?.onDiagnostic("Gateway WebSocket opened; waiting for HELLO (mode=$connectionMode)")
             scope.launch {
                 delay(GATEWAY_READY_TIMEOUT_MS)
                 if (isCurrentSocket(webSocket) && isRunning && !isStopping && !isReady) {
@@ -885,6 +889,13 @@ class DiscordWsImplementation {
 
                 val op =
                     json.getInt("op")
+
+                val event = when (json.optString("t")) {
+                    "READY", "RESUMED", "SESSIONS_REPLACE" -> json.optString("t")
+                    "" -> "none"
+                    else -> "other"
+                }
+                listener?.onDiagnostic("Gateway inbound: op=$op, event=$event, sequencePresent=${json.has("s") && !json.isNull("s")}, ready=$isReady")
 
                 if (
                     json.has("s") &&
@@ -1318,6 +1329,7 @@ class DiscordWsImplementation {
                 return
             }
 
+            listener?.onDiagnostic("Gateway WebSocket closing: code=$code")
             isReady = false
             stopHeartbeat()
         }
