@@ -50,7 +50,14 @@ object DiscordAccount {
 
     fun current(): User? {
         if (!isSignedIn) return null
-        if (PrefsManager.isSdkMode()) return User("Discord app", "", "")
+        if (PrefsManager.isSdkMode()) {
+            val name = if (PrefsManager.isSdkAccountLinkEnabled()) {
+                PrefsManager.getSdkLinkedUsername().trim().ifBlank { "Linked account" }
+            } else {
+                "Discord app"
+            }
+            return User(name, "", "")
+        }
         if (App.userData.isBlank()) restoreProfileCache()
         val parts = App.userData.split("#", limit = 3)
         val username = parts.getOrNull(0).orEmpty().trim()
@@ -66,6 +73,8 @@ object DiscordAccount {
         val snapshot = synchronized(listeners) { listeners.toList() }
         main.post { snapshot.forEach { it() } }
     }
+
+    fun onSdkAccountChanged() = notifyListeners()
 
     fun onTokenRefreshed() {
         RpcStatus.invalidate()

@@ -6,6 +6,7 @@ import android.os.Looper
 import chevstrap.preference.PrefsManager
 import com.chevstrap.rbx.App
 import com.discord.socialsdk.DiscordSocialSdkInit
+import com.chevstrap.rbx.utility.DiscordAccount
 import org.json.JSONObject
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -29,7 +30,10 @@ object DiscordSocialPresence {
     fun linkedUsername(): String = PrefsManager.getSdkLinkedUsername()
     fun addLinkListener(listener: () -> Unit) { linkListeners.add(listener) }
     fun removeLinkListener(listener: () -> Unit) { linkListeners.remove(listener) }
-    private fun notifyLinkListeners() { linkListeners.forEach { runCatching { it() } } }
+    private fun notifyLinkListeners() {
+        DiscordAccount.onSdkAccountChanged()
+        linkListeners.forEach { runCatching { it() } }
+    }
 
     private fun startNative() {
         if (started) return
@@ -59,6 +63,7 @@ object DiscordSocialPresence {
         if (linking) return
         stopNative()
         PrefsManager.setSdkAccountLinkEnabled(true)
+        PrefsManager.setSdkLinkedUsername("")
         linkError = null
         linking = true
         startNative()
