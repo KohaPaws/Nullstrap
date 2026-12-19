@@ -98,10 +98,6 @@ object PrefsManager {
 
     fun isSdkInstalled(): Boolean = get(DISCORD_SDK_INSTALLED, false)
 
-    fun getDiscordClientPackage(): String = get(DISCORD_CLIENT_PACKAGE, "com.discord")
-
-    fun setDiscordClientPackage(packageName: String) = set(DISCORD_CLIENT_PACKAGE, packageName)
-
     fun isSdkAccountLinkEnabled(): Boolean = get(SDK_LINK_ENABLED, false)
     fun setSdkAccountLinkEnabled(enabled: Boolean) = set(SDK_LINK_ENABLED, enabled)
     fun getSdkAccessToken(): String = getEncrypted(SDK_LINK_ACCESS_TOKEN)
@@ -471,7 +467,6 @@ object PrefsManager {
     const val AUTH_MODE_OAUTH2 = "oauth2"
     const val AUTH_MODE_SDK = "sdk"
     const val DISCORD_SDK_INSTALLED = "discord_sdk_installed"
-    const val DISCORD_CLIENT_PACKAGE = "discord_client_package"
     private const val SDK_LINK_ENABLED = "sdk_link_enabled"
     private const val SDK_LINK_ACCESS_TOKEN = "sdk_link_access_token"
     private const val SDK_LINK_REFRESH_TOKEN = "sdk_link_refresh_token"

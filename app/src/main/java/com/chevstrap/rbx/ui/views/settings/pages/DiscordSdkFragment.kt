@@ -13,7 +13,6 @@ import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import chevstrap.preference.PrefsManager
-import com.chevstrap.rbx.integrations.DiscordClientApps
 import com.chevstrap.rbx.integrations.DiscordSdkDownload
 import com.chevstrap.rbx.integrations.DiscordSocialPresence
 import com.chevstrap.rbx.ui.components.FluentTheme
@@ -22,7 +21,6 @@ import com.chevstrap.rbx.utility.DiscordAccount
 
 class DiscordSdkFragment : Fragment() {
     private var details: TextView? = null
-    private var clientDetails: TextView? = null
     private var accountDetails: TextView? = null
     private var linkButton: View? = null
     private var unlinkButton: View? = null
@@ -51,13 +49,8 @@ class DiscordSdkFragment : Fragment() {
             return button
         }
         addText("Discord SDK", 16f, FluentTheme.TEXT)
-        addText("Choose the app Nullstrap should check for. Discord's SDK chooses its own connection; selecting an app does not select an account or guarantee compatibility.", 12f, FluentTheme.SUBTLE, 4f)
-        clientDetails = addText("", 12f, FluentTheme.TEXT, 12f)
-        addButton("Choose Discord client") {
-            activity?.let { DiscordClientPicker.show(it) { render(DiscordSdkDownload.state) } }
-        }
         accountDetails = addText("", 12f, FluentTheme.TEXT, 12f)
-        addText("Link an account using Discord's authorization flow. Discord may reuse the account signed into its app. Choosing a client above does not select the linked account.", 12f, FluentTheme.SUBTLE, 4f)
+        addText("Link an account using Discord's authorization flow. Discord may reuse the account signed into its app.", 12f, FluentTheme.SUBTLE, 4f)
         linkButton = addButton("Link Discord account") {
             activity?.let { DiscordSocialPresence.linkAccount(it) }
         }
@@ -77,9 +70,7 @@ class DiscordSdkFragment : Fragment() {
         card.addView(progress, LinearLayout.LayoutParams(-1, LauncherSampleUi.px(ctx, 8f)).apply { topMargin = LauncherSampleUi.px(ctx, 12f) })
         progressText = addText("", 12f, FluentTheme.SUBTLE, 6f).apply { visibility = View.GONE }
         downloadButton = addButton("Download Discord SDK") {
-            if (!DiscordSdkDownload.discordInstalled(ctx)) {
-                showDialog("Discord client required", "Choose an installed and enabled app first. The SDK may not support every client.", "OK")
-            } else if (DiscordSdkDownload.isInstalled(ctx)) {
+            if (DiscordSdkDownload.isInstalled(ctx)) {
                 showDialog("Discord SDK installed", "The SDK for this device is already installed.", "OK")
             } else {
                 val abi = DiscordSdkDownload.abi()
@@ -125,11 +116,6 @@ class DiscordSdkFragment : Fragment() {
 
     private fun render(state: DiscordSdkDownload.DownloadState) {
         val ctx = context ?: return
-        val name = DiscordClientApps.selectedLabel(ctx)
-        val selected = DiscordClientApps.selectedPackage()
-        clientDetails?.text = if (name == null || !DiscordClientApps.isSelectedInstalled(ctx)) {
-            "Selected app: $selected\nNot installed or disabled — choose another app."
-        } else "Selected app: $name\n$selected"
         val abi = DiscordSdkDownload.abi()
         val installed = DiscordSdkDownload.isInstalled(ctx)
         val linked = DiscordSocialPresence.isAccountLinkEnabled()
@@ -166,7 +152,7 @@ class DiscordSdkFragment : Fragment() {
     override fun onDestroyView() {
         DiscordSdkDownload.removeListener(onDownloadChanged)
         DiscordSocialPresence.removeLinkListener(onLinkChanged)
-        details = null; clientDetails = null; accountDetails = null; linkButton = null; unlinkButton = null
+        details = null; accountDetails = null; linkButton = null; unlinkButton = null
         progress = null; progressText = null; downloadButton = null; uninstallButton = null
         super.onDestroyView()
     }

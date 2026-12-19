@@ -74,8 +74,6 @@ object DiscordSdkDownload {
     private fun directory(context: Context) = File(context.filesDir, "discord-sdk")
     fun library(context: Context): File = File(directory(context), "libdiscord_partner_sdk.so")
 
-    fun discordInstalled(context: Context): Boolean = DiscordClientApps.isSelectedInstalled(context)
-
     fun isInstalled(context: Context): Boolean =
         PrefsManager.isSdkInstalled() && library(context).isFile
 

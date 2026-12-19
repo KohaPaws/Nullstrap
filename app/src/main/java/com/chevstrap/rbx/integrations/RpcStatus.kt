@@ -61,18 +61,9 @@ object RpcStatus {
             notifyListeners()
             return
         }
-        if (PrefsManager.isSdkAccountLinkEnabled()) {
-            // Linked SDK presence does not depend on the selected installed app.
-            probed = State.IDLE
-            clearErrorIfContains("The selected Discord client is missing")
-            notifyListeners()
-            return
-        }
-        val installed = App.appContext?.let { DiscordClientApps.isSelectedInstalled(it) } == true
-        probed = if (installed) State.IDLE else State.FAILED
-        if (!installed) {
-            lastError = "The selected Discord client is missing or disabled. Select an installed app in Discord SDK settings."
-        } else if (lastError == "The selected Discord client is missing or disabled. Select an installed app in Discord SDK settings.") {
+        // The SDK reports actual connection and presence failures asynchronously.
+        probed = State.IDLE
+        if (lastError == "The selected Discord client is missing or disabled. Select an installed app in Discord SDK settings.") {
             lastError = null
         }
         notifyListeners()
