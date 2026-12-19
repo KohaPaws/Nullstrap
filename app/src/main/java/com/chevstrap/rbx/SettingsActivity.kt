@@ -63,6 +63,7 @@ class SettingsActivity : AppCompatActivity() {
     private var updateWarningPending = false
     private var unfinishedCheckGeneration = 0
     private var handledOAuthCallback: String? = null
+    private var pendingPageTransition: Pair<String, String?>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -614,6 +615,12 @@ class SettingsActivity : AppCompatActivity() {
         whatPage: String,
         text: String?
     ) {
+        if (isFinishing || isDestroyed || viewModel.currentPage != whatPage) return
+        if (supportFragmentManager.isStateSaved) {
+            pendingPageTransition = whatPage to text
+            return
+        }
+        pendingPageTransition = null
 
         val fragment = try {
 
@@ -1066,6 +1073,11 @@ class SettingsActivity : AppCompatActivity() {
             } catch (_: Exception) {
             }
         }
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        pendingPageTransition?.let { (page, text) -> proceedToNextPage(page, text) }
     }
 
     override fun onRequestPermissionsResult(
