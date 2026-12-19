@@ -11,3 +11,4 @@ Nullstrap v2.0.5
 - Refactored app memory usage
 - Improved Roblox Log Reading
 - Improved RPC update speeds
+- Test
