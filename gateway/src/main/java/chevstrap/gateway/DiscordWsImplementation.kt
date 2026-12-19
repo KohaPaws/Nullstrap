@@ -123,6 +123,7 @@ class DiscordWsImplementation {
         fun onConnectionFailed()
         fun onClose(reason: String, code: Int)
         fun onDiagnostic(message: String) {}
+        fun matchesAuthenticatedProfileToken(token: String): Boolean? = null
     }
 
     private var listener: DiscordWsListener? = null
@@ -1024,6 +1025,10 @@ class DiscordWsImplementation {
                     )
                     return false
                 }
+
+            listener?.matchesAuthenticatedProfileToken(currentToken)?.let { matches ->
+                listener?.onDiagnostic("Gateway identify token matches successful profile login: $matches")
+            }
 
             return runCatching {
                 JSONObject()

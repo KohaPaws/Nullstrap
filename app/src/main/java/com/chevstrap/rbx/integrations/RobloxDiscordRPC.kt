@@ -47,6 +47,8 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
             override fun onDiagnostic(message: String) {
                 App.logger.writeLine("RobloxDiscordRPC::gateway", message)
             }
+            override fun matchesAuthenticatedProfileToken(token: String): Boolean? =
+                com.chevstrap.rbx.utility.DiscordAccount.matchesLastGatewayProfileToken(token)
             override fun onPresenceUpdate() {
                 App.logger.writeLine("RobloxDiscordRPC::gateway", "Presence update sent to gateway")
             }
