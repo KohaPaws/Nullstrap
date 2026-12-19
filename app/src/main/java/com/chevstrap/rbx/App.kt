@@ -56,6 +56,8 @@ class App : Application() {
             "https://discord.gg/v822sD6pRF"
         const val PROJECT_WIKI =
             "https://github.com/KohaPaws/Nullstrap"
+        const val NOTICE_URL =
+            "https://raw.githubusercontent.com/KohaPaws/Nullstrap/main/notice.txt"
 
         private var _isSmallMode = false
         private var _userData = ""

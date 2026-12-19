@@ -44,6 +44,8 @@ import com.chevstrap.rbx.ui.viewModels.settings.SettingsScreenViewModel
 import com.chevstrap.rbx.utility.AppPermissions
 import com.chevstrap.rbx.utility.DiscordAccount
 import com.chevstrap.rbx.utility.DiscordOAuth
+import com.chevstrap.rbx.utility.Notice
+import com.chevstrap.rbx.utility.NoticeManager
 import com.chevstrap.rbx.utility.NullstrapUpdateChecker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,6 +63,8 @@ class SettingsActivity : AppCompatActivity() {
     private var overlayPermissionRequested = false
     private var updateCheckGeneration = 0
     private var updateWarningPending = false
+    private var noticeCheckGeneration = 0
+    private var noticeCheckPending = false
     private var unfinishedCheckGeneration = 0
     private var handledOAuthCallback: String? = null
     private var pendingPageTransition: Pair<String, String?>? = null
@@ -99,6 +103,8 @@ class SettingsActivity : AppCompatActivity() {
         setupBackButton()
         updateWarningPending = savedInstanceState == null
         refreshUpdateIndicator()
+        noticeCheckPending = savedInstanceState == null
+        refreshNotice()
         handleOAuthCallbackIntent(intent)
     }
 
@@ -151,6 +157,38 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun refreshNotice() {
+        if (!noticeCheckPending) return
+        noticeCheckPending = false
+        val generation = ++noticeCheckGeneration
+        lifecycleScope.launch {
+            val notice = withContext(Dispatchers.IO) {
+                NoticeManager.load(BuildConfig.VERSION_NAME)
+            }
+            if (generation != noticeCheckGeneration || isFinishing || isDestroyed) return@launch
+            if (notice == null ||
+                NoticeManager.wasShown(this@SettingsActivity, notice.fingerprint)
+            ) return@launch
+            showNotice(notice)
+        }
+    }
+
+    private fun showNotice(notice: Notice) {
+        FluentDialog.showContent(
+            activity = this,
+            title = "${notice.kinds.joinToString(" + ")} - ${notice.release}",
+            body = warningBody(notice.body).apply { setTextIsSelectable(true) },
+            primaryText = "OK",
+            onPrimary = {
+                NoticeManager.markShown(this@SettingsActivity, notice.fingerprint)
+                true
+            }
+        ).apply {
+            setCancelable(false)
+            setCanceledOnTouchOutside(false)
         }
     }
 
