@@ -4,7 +4,6 @@ import android.content.Context
 import android.widget.LinearLayout
 import com.chevstrap.rbx.App
 import com.chevstrap.rbx.R
-import com.chevstrap.rbx.enums.DiscordAuthMode
 import com.chevstrap.rbx.enums.DiscordStatusType
 import com.chevstrap.rbx.enums.OverlayPosition
 import com.chevstrap.rbx.extensions.ResourceManagerEx
@@ -141,47 +140,6 @@ object Integrations {
                 context,
                 R.string.menu_discord_account_title
             )
-        )
-
-        val authModes = JSONArray()
-        for (mode in DiscordAuthMode.entries) {
-            authModes.put(
-                JSONObject()
-                    .put("label", mode.label(context))
-                    .put("value", mode.key)
-            )
-        }
-
-        fragment.addDropdown(
-            "discord_auth_mode",
-            ResourceManagerEx.getStringOrEmpty(
-                context,
-                R.string.menu_integrations_discord_auth_mode_title
-            ),
-            ResourceManagerEx.getStringOrEmpty(
-                context,
-                R.string.menu_integrations_discord_auth_mode_description
-            ),
-            parentLayout,
-            authModes,
-            MethodPair(
-                viewModel,
-                IntegrationsViewModel::discordAuthMode
-            ),
-            null
-        )
-
-        fragment.addButton(
-            ResourceManagerEx.getStringOrEmpty(
-                context,
-                R.string.menu_integrations_discord_disconnect_title
-            ),
-            ResourceManagerEx.getStringOrEmpty(
-                context,
-                R.string.menu_integrations_discord_disconnect_description
-            ),
-            parentLayout,
-            MethodAction { viewModel.disconnectDiscord() }
         )
 
         fragment.addDiscordErrorRow(parentLayout)

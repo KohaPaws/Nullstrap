@@ -126,7 +126,6 @@ dependencies {
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
 
-    implementation(projects.gateway)
     implementation(projects.common)
 
     testImplementation(libs.junit)

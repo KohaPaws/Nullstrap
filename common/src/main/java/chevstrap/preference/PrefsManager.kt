@@ -16,7 +16,7 @@ object PrefsManager {
                 context.applicationContext
             )
             migrateLegacyOAuthSession()
-            if (isOAuth2Mode()) setDiscordAuthMode(AUTH_MODE_SDK)
+            if (!isSdkMode()) setDiscordAuthMode(AUTH_MODE_SDK)
         }
     }
 
@@ -78,7 +78,7 @@ object PrefsManager {
             when (mode) {
                 AUTH_MODE_OAUTH2 -> AUTH_MODE_OAUTH2
                 AUTH_MODE_SDK -> AUTH_MODE_SDK
-                else -> AUTH_MODE_WEBVIEW
+                else -> AUTH_MODE_SDK
             }
         )
     }
@@ -86,7 +86,7 @@ object PrefsManager {
     fun getDiscordAuthMode(): String =
         get(
             DISCORD_AUTH_MODE,
-            AUTH_MODE_WEBVIEW
+            AUTH_MODE_SDK
         )
 
     fun isOAuth2Mode(): Boolean =
@@ -97,6 +97,10 @@ object PrefsManager {
     fun setSdkInstalled(installed: Boolean) = set(DISCORD_SDK_INSTALLED, installed)
 
     fun isSdkInstalled(): Boolean = get(DISCORD_SDK_INSTALLED, false)
+
+    fun getDiscordClientPackage(): String = get(DISCORD_CLIENT_PACKAGE, "com.discord")
+
+    fun setDiscordClientPackage(packageName: String) = set(DISCORD_CLIENT_PACKAGE, packageName)
 
     fun setOAuthAccessToken(token: String) {
         if (token.isEmpty()) {
@@ -442,10 +446,10 @@ object PrefsManager {
     const val TOKEN = "token"
     const val STATUS = "status"
     const val DISCORD_AUTH_MODE = "discord_auth_mode"
-    const val AUTH_MODE_WEBVIEW = "webview"
     const val AUTH_MODE_OAUTH2 = "oauth2"
     const val AUTH_MODE_SDK = "sdk"
     const val DISCORD_SDK_INSTALLED = "discord_sdk_installed"
+    const val DISCORD_CLIENT_PACKAGE = "discord_client_package"
     const val DISCORD_PROFILE_CACHE = "discord_profile_cache"
     const val OAUTH_ACCESS_TOKEN = "oauth_access_token"
     const val OAUTH_CLIENT_ID = "oauth_client_id"

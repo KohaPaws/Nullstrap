@@ -33,7 +33,7 @@ import com.chevstrap.rbx.ui.views.settings.pages.LauncherHomeFragment
 import com.chevstrap.rbx.ui.views.settings.pages.IntegrationsFragment
 import com.chevstrap.rbx.ui.views.settings.pages.LogViewerFragment
 import com.chevstrap.rbx.ui.views.settings.pages.LogsFragment
-import com.chevstrap.rbx.ui.views.settings.pages.LoginWebFragment
+import com.chevstrap.rbx.ui.views.settings.pages.DiscordSdkFragment
 import com.chevstrap.rbx.ui.views.settings.pages.DiscordOAuthCallbackFragment
 import com.chevstrap.rbx.ui.views.settings.pages.GamesHistoryFragment
 import com.chevstrap.rbx.ui.views.settings.pages.PlaytimeStatsFragment
@@ -737,7 +737,7 @@ class SettingsActivity : AppCompatActivity() {
                 AccountFragment()
 
             SettingsScreenViewModel.PAGE_LOGIN_WEB ->
-                LoginWebFragment()
+                DiscordSdkFragment()
 
             SettingsScreenViewModel.PAGE_OAUTH_CALLBACK ->
                 DiscordOAuthCallbackFragment.newInstance(text.orEmpty())

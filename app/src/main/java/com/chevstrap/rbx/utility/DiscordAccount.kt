@@ -4,8 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
-import chevstrap.gateway.DiscordWsImplementation
-import chevstrap.gateway.DiscordWsManager
 import chevstrap.preference.PrefsManager
 import com.chevstrap.rbx.App
 import com.chevstrap.rbx.CustomWatcher
@@ -17,7 +15,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicBoolean
 
 object DiscordAccount {
 
@@ -70,24 +67,6 @@ object DiscordAccount {
         main.post { snapshot.forEach { it() } }
     }
 
-    fun setToken(token: String) {
-        if (token.isNotEmpty() && PrefsManager.isOAuth2Mode()) {
-            CustomWatcher.stopRpc()
-            PrefsManager.setDiscordAuthMode(PrefsManager.AUTH_MODE_WEBVIEW)
-        }
-        if (PrefsManager.getToken() != token) PrefsManager.clearDiscordProfileCache()
-        PrefsManager.setToken(token)
-        profileRetryAfter = 0L
-        profileFromCache = false
-        App.userData = ""
-        avatarCache = null
-        RpcStatus.invalidate()
-        if (token.isNotEmpty()) {
-            RpcStatus.setErrorMessage(null)
-        }
-        notifyListeners()
-    }
-
     fun onTokenRefreshed() {
         RpcStatus.invalidate()
         notifyListeners()
@@ -126,12 +105,6 @@ object DiscordAccount {
         RpcStatus.invalidate()
         notifyListeners()
         return User(username, discriminator, avatarUrl)
-    }
-
-    fun applyGatewayProfile(profile: JSONObject) {
-        if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode() || !isSignedIn) return
-        if (profile.optString("id").isBlank() || profile.optString("username").isBlank()) return
-        applyOAuthProfile(profile)
     }
 
     private fun tokenFingerprint(token: String): String =
@@ -176,9 +149,6 @@ object DiscordAccount {
     fun logout() {
         CustomWatcher.stopRpc()
         PrefsManager.clearDiscordSession()
-        if (PrefsManager.isSdkMode()) {
-            PrefsManager.setDiscordAuthMode(PrefsManager.AUTH_MODE_WEBVIEW)
-        }
         App.userData = ""
         profileFromCache = false
         profileRetryAfter = 0L
@@ -244,11 +214,7 @@ object DiscordAccount {
                 return@execute
             }
 
-            if (PrefsManager.isOAuth2Mode()) {
-                loadOAuthProfile(token, onDone)
-            } else {
-                loadGatewayProfile(token, onDone)
-            }
+            loadOAuthProfile(token, onDone)
         }
     }
 
@@ -355,96 +321,6 @@ object DiscordAccount {
         } catch (e: Exception) {
             App.logger.writeException("DiscordAccount::fetchOAuthProfile", e)
             ProfileFetchResult(null, e.message ?: "Could not reach Discord.", null)
-        }
-    }
-
-    private fun loadGatewayProfile(
-        token: String,
-        onDone: ((User?) -> Unit)?
-    ) {
-        val manager = DiscordWsManager()
-        val finished = AtomicBoolean(false)
-        fun finish(info: JSONObject?, errorMessage: String? = null, code: Int? = null) {
-            if (!finished.compareAndSet(false, true)) return
-            if (info == null) runCatching { manager.stopRPC() }
-            fetching = false
-            if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode() || PrefsManager.getToken() != token) {
-                main.post { onDone?.invoke(current()) }
-                notifyListeners()
-                return
-            }
-            if (info == null && errorMessage != null) {
-                App.logger.writeLine("DiscordAccount::gateway", "Profile fetch failed: $errorMessage (code=${code ?: "none"})")
-                if (code == 4004) RpcStatus.setErrorMessage(DiscordErrors.friendly(errorMessage, code))
-            }
-            val id = info?.optString("id").orEmpty()
-            val username = info?.optString("username").orEmpty()
-            if (id.isBlank() || username.isBlank()) {
-                profileRetryAfter = System.currentTimeMillis() + PROFILE_RETRY_DELAY_MS
-                if (info == null && errorMessage == null) {
-                    RpcStatus.setErrorMessage("Could not load your Discord profile.")
-                }
-                App.logger.writeLine("DiscordAccount::ensureLoaded", "Failed to fetch Discord user info")
-                main.post { onDone?.invoke(null) }
-                notifyListeners()
-                return
-            }
-            val avatar = info?.optString("avatar").orEmpty()
-            val avatarUrl = if (avatar.isNotBlank() && avatar != "null") {
-                "https://cdn.discordapp.com/avatars/$id/$avatar.png"
-            } else {
-                "https://cdn.discordapp.com/embed/avatars/${
-                    runCatching { (id.toLong() shr 22).rem(6).toInt() }.getOrDefault(0)
-                }.png"
-            }
-            val disc = info?.optString("discriminator").orEmpty()
-                .let { if (it.isBlank() || it == "0") "" else it }
-            App.userData = "$username#$disc#$avatarUrl"
-            profileFromCache = false
-            saveProfileCache(User(username, disc, avatarUrl))
-            profileRetryAfter = 0L
-            avatarCache = null
-            App.logger.writeLine("DiscordAccount::ensureLoaded", "Signed in as $username")
-            RpcStatus.clearErrorIfContains("Could not reach Discord")
-            RpcStatus.clearErrorIfContains("Could not connect to Discord")
-            RpcStatus.clearErrorIfContains("Timed out")
-            main.post { onDone?.invoke(current()) }
-            notifyListeners()
-        }
-
-        manager.setListener(object : DiscordWsImplementation.DiscordWsListener {
-            override fun onReady(user: JSONObject?) {
-            }
-
-            override fun onPresenceUpdate() {
-            }
-
-            override fun onError(message: String, throwable: Throwable?) {
-                finish(null, message.ifBlank { throwable?.message.orEmpty() })
-            }
-
-            override fun onConnectionEstablished() {
-            }
-
-            override fun onConnectionFailed() {
-                finish(null, "Could not connect to Discord.")
-            }
-
-            override fun onClose(reason: String, code: Int) {
-                val message = when {
-                    reason.isNotBlank() && reason != "Connection to gateway closed" -> reason
-                    code == 4004 -> "Discord authentication failed"
-                    else -> "Discord gateway closed (code $code)"
-                }
-                finish(null, message, code)
-            }
-        })
-        manager.setSession(token, App.config.data.discordSetOnlineStatus)
-        main.postDelayed({
-            finish(null, "Timed out while loading your Discord profile.")
-        }, 30_000L)
-        manager.getUserInfo { info ->
-            finish(info)
         }
     }
 

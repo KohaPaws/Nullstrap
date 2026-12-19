@@ -139,7 +139,7 @@ class DiscordOAuthCallbackFragment : Fragment() {
     private fun openWebViewLogin() {
         if (context == null) return
 
-        NullUiRows.integrationsViewModel.discordAuthMode = PrefsManager.AUTH_MODE_WEBVIEW
+        NullUiRows.integrationsViewModel.discordAuthMode = PrefsManager.AUTH_MODE_SDK
         (activity as? SettingsActivity)?.movePage(SettingsScreenViewModel.PAGE_LOGIN_WEB)
     }
 

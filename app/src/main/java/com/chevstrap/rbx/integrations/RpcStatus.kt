@@ -1,6 +1,5 @@
 package com.chevstrap.rbx.integrations
 
-import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import chevstrap.preference.PrefsManager
@@ -68,15 +67,11 @@ object RpcStatus {
             notifyListeners()
             return
         }
-        val installed = try {
-            App.appContext?.packageManager?.getPackageInfo("com.discord", 0) != null
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
-        }
+        val installed = App.appContext?.let { DiscordClientApps.isSelectedInstalled(it) } == true
         probed = if (installed) State.IDLE else State.FAILED
         if (!installed) {
-            lastError = "Install and sign in to the Discord app to use Rich Presence."
-        } else if (lastError == "Install and sign in to the Discord app to use Rich Presence.") {
+            lastError = "The selected Discord client is missing or disabled. Select an installed app in Discord SDK settings."
+        } else if (lastError == "The selected Discord client is missing or disabled. Select an installed app in Discord SDK settings.") {
             lastError = null
         }
         notifyListeners()

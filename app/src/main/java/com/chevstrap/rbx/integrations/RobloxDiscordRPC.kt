@@ -1,7 +1,5 @@
 package com.chevstrap.rbx.integrations
 
-import chevstrap.gateway.DiscordWsImplementation
-import chevstrap.gateway.DiscordWsManager
 import chevstrap.preference.PrefsManager
 import com.chevstrap.rbx.App
 import com.chevstrap.rbx.enums.ServerType
@@ -12,7 +10,6 @@ import com.chevstrap.rbx.models.chevstrapRPC.Buttons
 import com.chevstrap.rbx.models.chevstrapRPC.Metadata
 import com.chevstrap.rbx.models.chevstrapRPC.Timestamps
 import com.chevstrap.rbx.models.entities.ActivityData
-import com.chevstrap.rbx.models.entities.ExternalAssetFetcher
 import com.chevstrap.rbx.models.entities.UserDetails
 import com.chevstrap.rbx.utility.Thumbnails
 import com.chevstrap.rbx.utility.DiscordExternalAssets
@@ -34,43 +31,6 @@ import java.util.concurrent.ConcurrentMap
 import kotlin.time.Duration.Companion.milliseconds
 
 class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
-    private val externalAssetFetcher = ExternalAssetFetcher()
-    private val gateway = DiscordWsManager().apply {
-        setListener(object : DiscordWsImplementation.DiscordWsListener {
-            override fun onReady(user: JSONObject?) {
-                App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway ready")
-                if (!PrefsManager.isSdkMode() && !PrefsManager.isOAuth2Mode() && user != null) {
-                    com.chevstrap.rbx.utility.DiscordAccount.applyGatewayProfile(user)
-                }
-                RpcStatus.setLive(RpcStatus.State.CONNECTED)
-                updatePresence()
-            }
-            override fun onPresenceUpdate() {
-                App.logger.writeLine("RobloxDiscordRPC::gateway", "Presence update sent to gateway")
-            }
-            override fun onError(message: String, throwable: Throwable?) {
-                val detail = message.ifBlank { throwable?.message.orEmpty() }
-                App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway error: $detail")
-                RpcStatus.setErrorMessage(
-                    "Discord gateway error: ${detail.ifBlank { "Unknown error" }}"
-                )
-                RpcStatus.setLive(RpcStatus.State.FAILED)
-            }
-            override fun onConnectionEstablished() {
-                App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway connection established")
-                RpcStatus.setLive(RpcStatus.State.CONNECTING)
-            }
-            override fun onConnectionFailed() {
-                App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway connection failed")
-                RpcStatus.reportFailure("Could not connect to Discord.")
-            }
-            override fun onClose(reason: String, code: Int) {
-                App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway closed: code=$code, reason=$reason")
-                if (code == 4004) RpcStatus.reportFailure(reason, code)
-                else RpcStatus.setLive(RpcStatus.State.CONNECTING)
-            }
-        })
-    }
     private val presenceScope =
         CoroutineScope(
             SupervisorJob() + Dispatchers.IO
@@ -126,9 +86,6 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
     companion object {
         const val APPLICATION_ID =
             "1583574915775332394"
-        private const val GATEWAY_APPLICATION_ID =
-            "1530730297967120534"
-
         private const val MAX_THUMBNAIL_CACHE_SIZE =
             100
 
@@ -163,9 +120,7 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
     fun isVisibleState(): Boolean =
         isVisible
 
-    private fun presenceApplicationId(): String =
-        if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode()) APPLICATION_ID
-        else GATEWAY_APPLICATION_ID
+    private fun presenceApplicationId(): String = APPLICATION_ID
 
     fun setCurrentGame() {
         if (
@@ -797,19 +752,15 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
 
         currentCoroutineContext().ensureActive()
 
-        val result = if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode()) {
-            val externalUrl = DiscordExternalAssets.publicHttpsUrl(url)
-            if (externalUrl != null) {
-                externalUrl
-            } else if (url.startsWith("http://", ignoreCase = true) ||
-                url.startsWith("https://", ignoreCase = true)
-            ) {
-                null
-            } else {
-                url
-            }
+        val externalUrl = DiscordExternalAssets.publicHttpsUrl(url)
+        val result = if (externalUrl != null) {
+            externalUrl
+        } else if (url.startsWith("http://", ignoreCase = true) ||
+            url.startsWith("https://", ignoreCase = true)
+        ) {
+            null
         } else {
-            externalAssetFetcher.fetchMPOfUrl(presenceApplicationId(), url)
+            url
         }
 
         if (!result.isNullOrBlank()) {
@@ -904,18 +855,12 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         if (!PrefsManager.hasDiscordSession()) {
             return
         }
-        if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode()) {
-            DiscordSocialPresence.update(presence)
-        } else {
-            gateway.setSession(PrefsManager.getToken(), PrefsManager.getStatus())
-            gateway.setRPC(presence)
-        }
+        DiscordSocialPresence.update(presence)
     }
 
     private fun clearRPC() {
         currentPresence = null
         DiscordSocialPresence.clear()
-        gateway.clearRPC()
     }
 
     fun stopRPC() {
@@ -945,8 +890,6 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         RpcStatus.setLive(RpcStatus.State.IDLE)
 
         DiscordSocialPresence.clear()
-        gateway.clearRPC()
-        gateway.stopRPC()
     }
 
     fun resumeRPC() {
@@ -1005,7 +948,6 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         }
 
         stopRPC()
-        gateway.setListener(null)
 
         isDisposed = true
         isVisible = false

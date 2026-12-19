@@ -3,7 +3,6 @@ package com.chevstrap.rbx.ui.views.settings.pages
 import android.content.Context
 import android.widget.LinearLayout
 import com.chevstrap.rbx.R
-import com.chevstrap.rbx.enums.DiscordAuthMode
 import com.chevstrap.rbx.enums.DiscordStatusType
 import com.chevstrap.rbx.enums.LaunchMode
 import com.chevstrap.rbx.enums.OverlayPosition
@@ -102,43 +101,8 @@ object LauncherHome {
             ), compactCollapsed = true
         )
 
-        fragment.addDropdown(
-            NullUiRows.string(
-                context,
-                R.string.menu_integrations_discord_auth_mode_title,
-                "Discord sign-in mode"
-            ),
-            NullUiRows.string(
-                context,
-                R.string.menu_integrations_discord_auth_mode_description
-            ),
-            parent,
-            NullUiRows.options(
-                DiscordAuthMode.entries.map { it.label(context) to it.key }
-            ),
-            MethodPair(
-                integrations,
-                IntegrationsViewModel::discordAuthMode
-            )
-        )
-
         fragment.addDiscordAccountRow(MethodAction { integrations.myDiscordAccountPage() })
         fragment.addDiscordErrorRow()
-
-        fragment.addButton(
-            NullUiRows.string(
-                context,
-                R.string.menu_integrations_discord_disconnect_title,
-                "Disconnect Discord"
-            ),
-            NullUiRows.string(
-                context,
-                R.string.menu_integrations_discord_disconnect_description
-            ),
-            parent,
-            MethodAction { integrations.disconnectDiscord() },
-            R.drawable.lucide_x
-        )
 
         fragment.addRpcRowWithSettings(
             NullUiRows.string(

@@ -1,7 +1,6 @@
 package com.chevstrap.rbx.integrations
 
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -75,12 +74,7 @@ object DiscordSdkDownload {
     private fun directory(context: Context) = File(context.filesDir, "discord-sdk")
     fun library(context: Context): File = File(directory(context), "libdiscord_partner_sdk.so")
 
-    fun discordInstalled(context: Context): Boolean = try {
-        context.packageManager.getPackageInfo("com.discord", 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
-    }
+    fun discordInstalled(context: Context): Boolean = DiscordClientApps.isSelectedInstalled(context)
 
     fun isInstalled(context: Context): Boolean =
         PrefsManager.isSdkInstalled() && library(context).isFile
