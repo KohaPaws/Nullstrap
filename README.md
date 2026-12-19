@@ -25,7 +25,7 @@ A third-party Android launcher and utility for Roblox, based on [Chevstrap](http
 
 ## Features
 
-- **Discord Rich Presence** — Shows the Roblox game you're currently playing through a Discord Gateway connection. **Use at your own risk.**
+- **Discord Rich Presence** — Shows the Roblox game you're currently playing through Discord's SDK
 - **Server location** — Shows where your current server is located (via the [ipinfo.io](https://ipinfo.io/) API).
 - **Game history** — View recently played games and rejoin the same server when it is still available (expired, closed, or reserved servers cannot be rejoined).
 - **Recent game launcher** — Quick **Play** from Recent Activity, with a landscape loading screen and optional preferred server region for public joins.
