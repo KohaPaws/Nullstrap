@@ -20,7 +20,6 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 object DiscordAccount {
-    val gateway = DiscordWsManager()
 
     data class User(val username: String, val discriminator: String, val avatarUrl: String) {
         val displayName: String get() = if (discriminator.isEmpty() || discriminator == "0") username else "$username#$discriminator"
@@ -36,7 +35,6 @@ object DiscordAccount {
     private var avatarCache: Pair<String, Bitmap>? = null
     @Volatile private var fetching = false
     @Volatile private var profileRetryAfter = 0L
-    @Volatile private var lastGatewayAuthenticatedToken: String? = null
     @Volatile var profileFromCache = false
         private set
     val profileLoadFailed: Boolean
@@ -73,8 +71,6 @@ object DiscordAccount {
     }
 
     fun setToken(token: String) {
-        lastGatewayAuthenticatedToken = null
-        gateway.clearSession()
         if (token.isNotEmpty() && PrefsManager.isOAuth2Mode()) {
             CustomWatcher.stopRpc()
             PrefsManager.setDiscordAuthMode(PrefsManager.AUTH_MODE_WEBVIEW)
@@ -178,8 +174,6 @@ object DiscordAccount {
     }
 
     fun logout() {
-        lastGatewayAuthenticatedToken = null
-        gateway.clearSession()
         CustomWatcher.stopRpc()
         PrefsManager.clearDiscordSession()
         if (PrefsManager.isSdkMode()) {
@@ -368,11 +362,11 @@ object DiscordAccount {
         token: String,
         onDone: ((User?) -> Unit)?
     ) {
-        val manager = gateway
+        val manager = DiscordWsManager()
         val finished = AtomicBoolean(false)
         fun finish(info: JSONObject?, errorMessage: String? = null, code: Int? = null) {
             if (!finished.compareAndSet(false, true)) return
-            manager.setProfileListener(null)
+            if (info == null) runCatching { manager.stopRPC() }
             fetching = false
             if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode() || PrefsManager.getToken() != token) {
                 main.post { onDone?.invoke(current()) }
@@ -406,7 +400,6 @@ object DiscordAccount {
             val disc = info?.optString("discriminator").orEmpty()
                 .let { if (it.isBlank() || it == "0") "" else it }
             App.userData = "$username#$disc#$avatarUrl"
-            lastGatewayAuthenticatedToken = token
             profileFromCache = false
             saveProfileCache(User(username, disc, avatarUrl))
             profileRetryAfter = 0L
@@ -419,10 +412,7 @@ object DiscordAccount {
             notifyListeners()
         }
 
-        manager.setProfileListener(object : DiscordWsImplementation.DiscordWsListener {
-            override fun onDiagnostic(message: String) {
-                App.logger.writeLine("DiscordAccount::gateway", message)
-            }
+        manager.setListener(object : DiscordWsImplementation.DiscordWsListener {
             override fun onReady(user: JSONObject?) {
             }
 
@@ -457,9 +447,6 @@ object DiscordAccount {
             finish(info)
         }
     }
-
-    fun matchesLastGatewayProfileToken(token: String): Boolean? =
-        lastGatewayAuthenticatedToken?.let { it == token }
 
     fun loadAvatar(url: String, size: Int = 128, onLoaded: (Bitmap?) -> Unit) {
         avatarCache?.takeIf { it.first == url }?.let { cached ->

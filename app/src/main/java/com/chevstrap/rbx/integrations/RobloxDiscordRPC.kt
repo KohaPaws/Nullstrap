@@ -1,6 +1,7 @@
 package com.chevstrap.rbx.integrations
 
 import chevstrap.gateway.DiscordWsImplementation
+import chevstrap.gateway.DiscordWsManager
 import chevstrap.preference.PrefsManager
 import com.chevstrap.rbx.App
 import com.chevstrap.rbx.enums.ServerType
@@ -34,7 +35,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
     private val externalAssetFetcher = ExternalAssetFetcher()
-    private val gateway = com.chevstrap.rbx.utility.DiscordAccount.gateway.apply {
+    private val gateway = DiscordWsManager().apply {
         setListener(object : DiscordWsImplementation.DiscordWsListener {
             override fun onReady(user: JSONObject?) {
                 App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway ready")
@@ -42,12 +43,8 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
                     com.chevstrap.rbx.utility.DiscordAccount.applyGatewayProfile(user)
                 }
                 RpcStatus.setLive(RpcStatus.State.CONNECTED)
+                updatePresence()
             }
-            override fun onDiagnostic(message: String) {
-                App.logger.writeLine("RobloxDiscordRPC::gateway", message)
-            }
-            override fun matchesAuthenticatedProfileToken(token: String): Boolean? =
-                com.chevstrap.rbx.utility.DiscordAccount.matchesLastGatewayProfileToken(token)
             override fun onPresenceUpdate() {
                 App.logger.writeLine("RobloxDiscordRPC::gateway", "Presence update sent to gateway")
             }
@@ -800,18 +797,17 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
 
         currentCoroutineContext().ensureActive()
 
-        val externalUrl = DiscordExternalAssets.publicHttpsUrl(url)
-        val result = if (externalUrl != null) {
-            // Discord accepts external image URLs directly and proxies them.
-            // This avoids the separate external-assets endpoint, which can
-            // reject an otherwise working WebView session.
-            externalUrl
-        } else if (url.startsWith("http://", ignoreCase = true) ||
-            url.startsWith("https://", ignoreCase = true)
-        ) {
-            null
-        } else if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode()) {
-            url
+        val result = if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode()) {
+            val externalUrl = DiscordExternalAssets.publicHttpsUrl(url)
+            if (externalUrl != null) {
+                externalUrl
+            } else if (url.startsWith("http://", ignoreCase = true) ||
+                url.startsWith("https://", ignoreCase = true)
+            ) {
+                null
+            } else {
+                url
+            }
         } else {
             externalAssetFetcher.fetchMPOfUrl(presenceApplicationId(), url)
         }
@@ -911,10 +907,7 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
         if (PrefsManager.isSdkMode() || PrefsManager.isOAuth2Mode()) {
             DiscordSocialPresence.update(presence)
         } else {
-            val token = PrefsManager.getToken()
-            val matchesProfile = com.chevstrap.rbx.utility.DiscordAccount.matchesLastGatewayProfileToken(token)
-            App.logger.writeLine("RobloxDiscordRPC::gateway", "Gateway token matches successful profile login: ${matchesProfile ?: "unknown"}")
-            gateway.setSession(token, PrefsManager.getStatus())
+            gateway.setSession(PrefsManager.getToken(), PrefsManager.getStatus())
             gateway.setRPC(presence)
         }
     }
@@ -953,6 +946,7 @@ class RobloxDiscordRPC(private val activityWatcher: ActivityWatcher) {
 
         DiscordSocialPresence.clear()
         gateway.clearRPC()
+        gateway.stopRPC()
     }
 
     fun resumeRPC() {
