@@ -128,15 +128,15 @@ class DiscordOAuthCallbackFragment : Fragment() {
                 }
             }
         }
-        addAction("Open WebView login") {
-            openWebViewLogin()
+        addAction("Open Discord SDK") {
+            openDiscordSdk()
         }
         addAction("Back to launcher") {
             (activity as? SettingsActivity)?.movePage(SettingsScreenViewModel.PAGE_LAUNCHER)
         }
     }
 
-    private fun openWebViewLogin() {
+    private fun openDiscordSdk() {
         if (context == null) return
 
         NullUiRows.integrationsViewModel.discordAuthMode = PrefsManager.AUTH_MODE_SDK

@@ -23,11 +23,15 @@ import com.chevstrap.rbx.utility.DiscordAccount
 class DiscordSdkFragment : Fragment() {
     private var details: TextView? = null
     private var clientDetails: TextView? = null
+    private var accountDetails: TextView? = null
+    private var linkButton: View? = null
+    private var unlinkButton: View? = null
     private var progress: ProgressBar? = null
     private var progressText: TextView? = null
     private var downloadButton: View? = null
     private var uninstallButton: View? = null
     private val onDownloadChanged: (DiscordSdkDownload.DownloadState) -> Unit = { render(it) }
+    private val onLinkChanged: () -> Unit = { render(DiscordSdkDownload.state) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
@@ -51,6 +55,16 @@ class DiscordSdkFragment : Fragment() {
         clientDetails = addText("", 12f, FluentTheme.TEXT, 12f)
         addButton("Choose Discord client") {
             activity?.let { DiscordClientPicker.show(it) { render(DiscordSdkDownload.state) } }
+        }
+        accountDetails = addText("", 12f, FluentTheme.TEXT, 12f)
+        addText("Link an account using Discord's authorization flow. Discord may reuse the account signed into its app. Choosing a client above does not select the linked account.", 12f, FluentTheme.SUBTLE, 4f)
+        linkButton = addButton("Link Discord account") {
+            activity?.let { DiscordSocialPresence.linkAccount(it) }
+        }
+        unlinkButton = addButton("Use Discord app session instead") {
+            showDialog("Use the Discord app session?", "The linked account will be removed from Nullstrap. The SDK will use the Discord app session instead.", "Switch", "Cancel") {
+                DiscordSocialPresence.unlinkAccount()
+            }
         }
         details = addText("", 12f, FluentTheme.SUBTLE, 12f)
         progress = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -93,6 +107,7 @@ class DiscordSdkFragment : Fragment() {
             }
         }
         DiscordSdkDownload.addListener(onDownloadChanged)
+        DiscordSocialPresence.addLinkListener(onLinkChanged)
         render(DiscordSdkDownload.state)
         if (DiscordSdkDownload.isInstalled(ctx)) activity?.let { DiscordSocialPresence.initialize(it) }
         return ScrollView(ctx).apply { isFillViewport = true; addView(card) }
@@ -117,6 +132,16 @@ class DiscordSdkFragment : Fragment() {
         } else "Selected app: $name\n$selected"
         val abi = DiscordSdkDownload.abi()
         val installed = DiscordSdkDownload.isInstalled(ctx)
+        val linked = DiscordSocialPresence.isAccountLinkEnabled()
+        accountDetails?.text = when {
+            DiscordSocialPresence.isLinking() -> "Account: authorizing or connecting…"
+            DiscordSocialPresence.accountLinkError() != null -> "Account: ${DiscordSocialPresence.accountLinkError()}"
+            linked && DiscordSocialPresence.isLinkedReady() -> "Linked account: ${DiscordSocialPresence.linkedUsername().ifBlank { "Connected" }}"
+            linked -> "Linked account: reconnecting or waiting for authorization"
+            else -> "Account: Discord app session"
+        }
+        linkButton?.apply { isEnabled = installed && !DiscordSocialPresence.isLinking(); alpha = if (isEnabled) 1f else 0.45f }
+        unlinkButton?.apply { visibility = if (linked) View.VISIBLE else View.GONE }
         val bytes = if (installed) DiscordSdkDownload.library(ctx).length() else DiscordSdkDownload.expectedSize(abi)
         val size = bytes?.let { Formatter.formatShortFileSize(ctx, it) } ?: "Unknown size"
         details?.text = if (abi == null) "This device architecture is not supported." else "${if (installed) "Installed" else "Available"}: Discord SDK ${DiscordSdkDownload.VERSION}\n$abi · $size"
@@ -140,7 +165,9 @@ class DiscordSdkFragment : Fragment() {
 
     override fun onDestroyView() {
         DiscordSdkDownload.removeListener(onDownloadChanged)
-        details = null; clientDetails = null; progress = null; progressText = null; downloadButton = null; uninstallButton = null
+        DiscordSocialPresence.removeLinkListener(onLinkChanged)
+        details = null; clientDetails = null; accountDetails = null; linkButton = null; unlinkButton = null
+        progress = null; progressText = null; downloadButton = null; uninstallButton = null
         super.onDestroyView()
     }
 }

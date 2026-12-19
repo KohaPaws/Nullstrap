@@ -61,9 +61,10 @@ object RpcStatus {
             notifyListeners()
             return
         }
-        if (!PrefsManager.isSdkMode() && !PrefsManager.isOAuth2Mode()) {
-            // The gateway connection is established when presence is published.
+        if (PrefsManager.isSdkAccountLinkEnabled()) {
+            // Linked SDK presence does not depend on the selected installed app.
             probed = State.IDLE
+            clearErrorIfContains("The selected Discord client is missing")
             notifyListeners()
             return
         }

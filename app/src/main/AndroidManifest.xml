@@ -47,6 +47,16 @@
 		android:requestLegacyExternalStorage="true"
 		android:usesCleartextTraffic="true"
 		android:theme="@style/AppTheme">
+		<activity
+			android:name="com.discord.socialsdk.AuthenticationActivity"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data android:scheme="discord-1583574915775332394" />
+			</intent-filter>
+		</activity>
 
 		<!-- Main Activity -->
 		<activity

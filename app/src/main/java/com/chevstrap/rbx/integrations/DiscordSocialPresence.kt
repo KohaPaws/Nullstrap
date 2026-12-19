@@ -7,20 +7,131 @@ import chevstrap.preference.PrefsManager
 import com.chevstrap.rbx.App
 import com.discord.socialsdk.DiscordSocialSdkInit
 import org.json.JSONObject
+import java.util.concurrent.CopyOnWriteArrayList
 
-/** Direct Android RPC uses the account signed into the Discord app, not the OAuth token. */
+/** SDK Rich Presence can use the Discord app session or an explicitly linked account. */
 object DiscordSocialPresence {
     private val main = Handler(Looper.getMainLooper())
     private var initialized = false
     private var started = false
     private var generation = 0L
     private var pending = false
+    private var linkedReady = false
+    private var linking = false
+    private var linkError: String? = null
+    private var lastPresence: String? = null
+    private val linkListeners = CopyOnWriteArrayList<() -> Unit>()
+
+    fun isAccountLinkEnabled(): Boolean = PrefsManager.isSdkAccountLinkEnabled()
+    fun isLinkedReady(): Boolean = linkedReady
+    fun isLinking(): Boolean = linking
+    fun accountLinkError(): String? = linkError
+    fun linkedUsername(): String = PrefsManager.getSdkLinkedUsername()
+    fun addLinkListener(listener: () -> Unit) { linkListeners.add(listener) }
+    fun removeLinkListener(listener: () -> Unit) { linkListeners.remove(listener) }
+    private fun notifyLinkListeners() { linkListeners.forEach { runCatching { it() } } }
+
+    private fun startNative() {
+        if (started) return
+        nativeStart(RobloxDiscordRPC.APPLICATION_ID.toLong())
+        started = true
+        main.post(pump)
+    }
+
+    private fun resumeLinkedAccount() {
+        if (!isAccountLinkEnabled() || linking || linkedReady) return
+        val access = PrefsManager.getSdkAccessToken()
+        val refresh = PrefsManager.getSdkRefreshToken()
+        if (access.isBlank() || refresh.isBlank()) {
+            linkError = "Link your Discord account to use this mode."
+            notifyLinkListeners()
+            return
+        }
+        startNative()
+        linking = true
+        linkError = null
+        notifyLinkListeners()
+        nativeResumeLink(access, refresh, PrefsManager.getSdkTokenExpiry() <= System.currentTimeMillis() + 60_000L)
+    }
+
+    fun linkAccount(activity: Activity) {
+        if (!initialize(activity)) return
+        if (linking) return
+        stopNative()
+        PrefsManager.setSdkAccountLinkEnabled(true)
+        linkError = null
+        linking = true
+        startNative()
+        notifyLinkListeners()
+        try {
+            nativeBeginLink()
+        } catch (e: Throwable) {
+            linking = false
+            linkError = "Could not start Discord authorization."
+            RpcStatus.reportFailure(linkError)
+            notifyLinkListeners()
+        }
+    }
+
+    fun unlinkAccount() {
+        stopNative()
+        PrefsManager.clearSdkAccountLink()
+        linkError = null
+        notifyLinkListeners()
+        lastPresence?.let { update(it) }
+    }
+
+    private fun handleLinkEvent(event: String): Boolean {
+        when {
+            event == "AUTH_TOKENS" -> {
+                val tokens = nativeTakeAccountTokens()
+                val expires = tokens?.getOrNull(2)?.toLongOrNull() ?: 0L
+                if (tokens == null || tokens.size < 3 || tokens[0].isBlank() || tokens[1].isBlank() || expires <= 0) {
+                    linkError = "Discord did not return a usable account session."
+                    linking = false
+                    RpcStatus.reportFailure(linkError)
+                } else {
+                    PrefsManager.setSdkAccountTokens(tokens[0], tokens[1], System.currentTimeMillis() + expires * 1000L)
+                    PrefsManager.setSdkLinkedUsername("")
+                }
+                notifyLinkListeners()
+                return true
+            }
+            event == "AUTH_READY" -> {
+                linkedReady = true
+                linking = false
+                linkError = null
+                RpcStatus.setLive(RpcStatus.State.CONNECTED)
+                notifyLinkListeners()
+                lastPresence?.let { update(it) }
+                return true
+            }
+            event.startsWith("AUTH_USER:") -> {
+                PrefsManager.setSdkLinkedUsername(event.removePrefix("AUTH_USER:"))
+                notifyLinkListeners()
+                return true
+            }
+            event.startsWith("AUTH_ERROR:") -> {
+                linkedReady = false
+                linking = false
+                linkError = event.removePrefix("AUTH_ERROR:")
+                RpcStatus.reportFailure(linkError)
+                notifyLinkListeners()
+                return true
+            }
+            else -> return false
+        }
+    }
     private val pump = object : Runnable {
         override fun run() {
             if (!started) return
             try {
                 var result = nativePoll()
                 while (result != null) {
+                    if (handleLinkEvent(result)) {
+                        result = nativePoll()
+                        continue
+                    }
                     val id = result.substringBefore(':').toLongOrNull()
                     val message = result.substringAfter(':')
                     if (id == generation) {
@@ -32,7 +143,11 @@ object DiscordSocialPresence {
                 }
                 main.postDelayed(this, 50)
             } catch (e: Throwable) {
-                started = false
+                stopNative()
+                if (isAccountLinkEnabled()) {
+                    linkError = "Discord account connection stopped. Try linking again."
+                    notifyLinkListeners()
+                }
                 RpcStatus.reportFailure("Discord Social SDK failed: ${e.message}")
             }
         }
@@ -47,6 +162,7 @@ object DiscordSocialPresence {
                 initialized = true
             }
             DiscordSocialSdkInit.setEngineActivity(activity)
+            if (isAccountLinkEnabled()) resumeLinkedAccount()
             true
         } catch (e: Throwable) {
             initialized = false
@@ -57,16 +173,17 @@ object DiscordSocialPresence {
     }
 
     fun update(json: String) = main.post {
+        lastPresence = json
         if (!initialized || !PrefsManager.isSdkMode() || !PrefsManager.isSdkInstalled()) {
             RpcStatus.reportFailure("Open Nullstrap before starting Discord Rich Presence.")
             return@post
         }
         try {
-            if (!started) {
-                nativeStart(RobloxDiscordRPC.APPLICATION_ID.toLong())
-                started = true
-                main.post(pump)
+            if (isAccountLinkEnabled() && !linkedReady) {
+                if (!linking && linkError == null) resumeLinkedAccount()
+                return@post
             }
+            startNative()
             val activity = JSONObject(json)
             val assets = activity.optJSONObject("assets")
             val timestamps = activity.optJSONObject("timestamps")
@@ -104,6 +221,7 @@ object DiscordSocialPresence {
     }
 
     fun clear() = main.post {
+        lastPresence = null
         generation++
         pending = false
         if (started) runCatching { nativeClear() }
@@ -111,14 +229,24 @@ object DiscordSocialPresence {
 
     /** Called on the main thread before removing the downloaded library. */
     fun stopForUninstall() {
+        stopNative()
+        notifyLinkListeners()
+    }
+
+    private fun stopNative() {
         generation++
         pending = false
         main.removeCallbacks(pump)
         if (started) runCatching { nativeStop() }
         started = false
+        linking = false
+        linkedReady = false
     }
 
     private external fun nativeStart(appId: Long)
+    private external fun nativeBeginLink()
+    private external fun nativeResumeLink(access: String, refresh: String, shouldRefresh: Boolean)
+    private external fun nativeTakeAccountTokens(): Array<String>?
     private external fun nativeUpdate(values: Array<String>, start: Long, end: Long, request: Long)
     private external fun nativeClear()
     private external fun nativeStop()

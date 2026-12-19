@@ -102,6 +102,28 @@ object PrefsManager {
 
     fun setDiscordClientPackage(packageName: String) = set(DISCORD_CLIENT_PACKAGE, packageName)
 
+    fun isSdkAccountLinkEnabled(): Boolean = get(SDK_LINK_ENABLED, false)
+    fun setSdkAccountLinkEnabled(enabled: Boolean) = set(SDK_LINK_ENABLED, enabled)
+    fun getSdkAccessToken(): String = getEncrypted(SDK_LINK_ACCESS_TOKEN)
+    fun getSdkRefreshToken(): String = getEncrypted(SDK_LINK_REFRESH_TOKEN)
+    fun getSdkTokenExpiry(): Long = get(SDK_LINK_EXPIRY, 0L)
+    fun getSdkLinkedUsername(): String = get(SDK_LINK_USERNAME, "")
+    fun setSdkLinkedUsername(username: String) = set(SDK_LINK_USERNAME, username)
+
+    fun setSdkAccountTokens(access: String, refresh: String, expiresAt: Long) {
+        setEncrypted(SDK_LINK_ACCESS_TOKEN, access)
+        setEncrypted(SDK_LINK_REFRESH_TOKEN, refresh)
+        set(SDK_LINK_EXPIRY, expiresAt)
+    }
+
+    fun clearSdkAccountLink() {
+        remove(SDK_LINK_ENABLED)
+        remove(SDK_LINK_ACCESS_TOKEN)
+        remove(SDK_LINK_REFRESH_TOKEN)
+        remove(SDK_LINK_EXPIRY)
+        remove(SDK_LINK_USERNAME)
+    }
+
     fun setOAuthAccessToken(token: String) {
         if (token.isEmpty()) {
             remove(OAUTH_ACCESS_TOKEN)
@@ -450,6 +472,11 @@ object PrefsManager {
     const val AUTH_MODE_SDK = "sdk"
     const val DISCORD_SDK_INSTALLED = "discord_sdk_installed"
     const val DISCORD_CLIENT_PACKAGE = "discord_client_package"
+    private const val SDK_LINK_ENABLED = "sdk_link_enabled"
+    private const val SDK_LINK_ACCESS_TOKEN = "sdk_link_access_token"
+    private const val SDK_LINK_REFRESH_TOKEN = "sdk_link_refresh_token"
+    private const val SDK_LINK_EXPIRY = "sdk_link_expiry"
+    private const val SDK_LINK_USERNAME = "sdk_link_username"
     const val DISCORD_PROFILE_CACHE = "discord_profile_cache"
     const val OAUTH_ACCESS_TOKEN = "oauth_access_token"
     const val OAUTH_CLIENT_ID = "oauth_client_id"
