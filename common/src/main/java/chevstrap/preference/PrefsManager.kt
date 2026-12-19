@@ -105,6 +105,8 @@ object PrefsManager {
     fun getSdkTokenExpiry(): Long = get(SDK_LINK_EXPIRY, 0L)
     fun getSdkLinkedUsername(): String = get(SDK_LINK_USERNAME, "")
     fun setSdkLinkedUsername(username: String) = set(SDK_LINK_USERNAME, username)
+    fun getSdkLinkedAvatarUrl(): String = get(SDK_LINK_AVATAR_URL, "")
+    fun setSdkLinkedAvatarUrl(url: String) = set(SDK_LINK_AVATAR_URL, url)
 
     fun setSdkAccountTokens(access: String, refresh: String, expiresAt: Long) {
         setEncrypted(SDK_LINK_ACCESS_TOKEN, access)
@@ -118,6 +120,7 @@ object PrefsManager {
         remove(SDK_LINK_REFRESH_TOKEN)
         remove(SDK_LINK_EXPIRY)
         remove(SDK_LINK_USERNAME)
+        remove(SDK_LINK_AVATAR_URL)
     }
 
     fun setOAuthAccessToken(token: String) {
@@ -472,6 +475,7 @@ object PrefsManager {
     private const val SDK_LINK_REFRESH_TOKEN = "sdk_link_refresh_token"
     private const val SDK_LINK_EXPIRY = "sdk_link_expiry"
     private const val SDK_LINK_USERNAME = "sdk_link_username"
+    private const val SDK_LINK_AVATAR_URL = "sdk_link_avatar_url"
     const val DISCORD_PROFILE_CACHE = "discord_profile_cache"
     const val OAUTH_ACCESS_TOKEN = "oauth_access_token"
     const val OAUTH_CLIENT_ID = "oauth_client_id"

@@ -1,6 +1,7 @@
 package com.chevstrap.rbx.integrations
 
 import android.app.Activity
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import chevstrap.preference.PrefsManager
@@ -64,6 +65,7 @@ object DiscordSocialPresence {
         stopNative()
         PrefsManager.setSdkAccountLinkEnabled(true)
         PrefsManager.setSdkLinkedUsername("")
+        PrefsManager.setSdkLinkedAvatarUrl("")
         linkError = null
         linking = true
         startNative()
@@ -97,7 +99,6 @@ object DiscordSocialPresence {
                     RpcStatus.reportFailure(linkError)
                 } else {
                     PrefsManager.setSdkAccountTokens(tokens[0], tokens[1], System.currentTimeMillis() + expires * 1000L)
-                    PrefsManager.setSdkLinkedUsername("")
                 }
                 notifyLinkListeners()
                 return true
@@ -114,6 +115,15 @@ object DiscordSocialPresence {
             event.startsWith("AUTH_USER:") -> {
                 PrefsManager.setSdkLinkedUsername(event.removePrefix("AUTH_USER:"))
                 notifyLinkListeners()
+                return true
+            }
+            event.startsWith("AUTH_AVATAR:") -> {
+                val url = event.removePrefix("AUTH_AVATAR:")
+                val parsed = runCatching { Uri.parse(url) }.getOrNull()
+                if (parsed?.scheme == "https" && parsed.host == "cdn.discordapp.com") {
+                    PrefsManager.setSdkLinkedAvatarUrl(url)
+                    notifyLinkListeners()
+                }
                 return true
             }
             event.startsWith("AUTH_ERROR:") -> {

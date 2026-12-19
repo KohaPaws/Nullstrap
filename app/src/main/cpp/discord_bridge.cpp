@@ -30,6 +30,15 @@ bool current(uint64_t generation) {
     return client && linking && generation == sessionGeneration;
 }
 
+void queueLinkedAvatar(uint64_t generation) {
+    if (!current(generation)) return;
+    auto user = client->GetCurrentUserV2();
+    if (!user) return;
+    const auto url = user->AvatarUrl(discordpp::UserHandle::AvatarType::Png,
+                                     discordpp::UserHandle::AvatarType::Png);
+    if (!url.empty()) results.push("AUTH_AVATAR:" + url);
+}
+
 void updateLinkedToken(uint64_t generation, const std::string& token) {
     if (!current(generation)) return;
     client->FetchCurrentUser(discordpp::AuthorizationTokenType::Bearer, token,
@@ -76,11 +85,19 @@ void prepareLinkedClient(uint64_t generation) {
     linking = true;
     client->SetStatusChangedCallback([generation](discordpp::Client::Status status, discordpp::Client::Error, int32_t detail) {
         if (!current(generation)) return;
-        if (status == discordpp::Client::Status::Ready) results.push("AUTH_READY");
+        if (status == discordpp::Client::Status::Ready) {
+            results.push("AUTH_READY");
+            queueLinkedAvatar(generation);
+        }
         else if (status == discordpp::Client::Status::Disconnected && detail != 0)
             results.push("AUTH_ERROR:Discord SDK disconnected (code " + std::to_string(detail) + ").");
     });
     client->SetTokenExpirationCallback([generation]() { refreshLinkedToken(generation); });
+    client->SetUserUpdatedCallback([generation](uint64_t userId) {
+        if (!current(generation)) return;
+        auto user = client->GetCurrentUserV2();
+        if (user && user->Id() == userId) queueLinkedAvatar(generation);
+    });
 }
 
 std::string text(JNIEnv* env, jobjectArray values, int index) {

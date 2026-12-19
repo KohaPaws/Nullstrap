@@ -56,7 +56,8 @@ object DiscordAccount {
             } else {
                 "Discord app"
             }
-            return User(name, "", "")
+            val avatar = if (PrefsManager.isSdkAccountLinkEnabled()) PrefsManager.getSdkLinkedAvatarUrl() else ""
+            return User(name, "", avatar)
         }
         if (App.userData.isBlank()) restoreProfileCache()
         val parts = App.userData.split("#", limit = 3)
@@ -340,7 +341,8 @@ object DiscordAccount {
         }
         executor.execute {
             val bitmap = try {
-                val connection = (URL("$url?size=$size").openConnection() as HttpURLConnection).apply {
+                val separator = if ('?' in url) "&" else "?"
+                val connection = (URL("$url${separator}size=$size").openConnection() as HttpURLConnection).apply {
                     connectTimeout = 5000
                     readTimeout = 5000
                     instanceFollowRedirects = true
