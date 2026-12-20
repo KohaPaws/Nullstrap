@@ -26,7 +26,7 @@ A third-party Android launcher and utility for Roblox, based on [Chevstrap](http
 ## Features
 
 - **Discord Rich Presence** — Shows the Roblox game you're currently playing through Discord's SDK
-- **Server location** — Shows where your current server is located (via the [ipinfo.io](https://ipinfo.io/) API).
+- **Server location** — Shows where your current server is located using RoValra, with [ipinfo.io](https://ipinfo.io/) as a fallback.
 - **Game history** — View recently played games and rejoin the same server when it is still available (expired, closed, or reserved servers cannot be rejoined).
 - **Recent game launcher** — Quick **Play** from Recent Activity, with a landscape loading screen and optional preferred server region for public joins.
 - **Preferred server region** — Pick a preferred region when joining public games from Nullstrap. Exact server rejoins are unchanged.
@@ -55,6 +55,8 @@ A third-party Android launcher and utility for Roblox, based on [Chevstrap](http
 - **Permissions/access:** Some features may require Shizuku/root or a compatible virtual space depending on your device and setup.
 - **Virtual spaces:** If you use a virtual space (for example Dualspace), configure it properly for your Roblox client.
 - **Server rejoin:** Game History can only rejoin servers that are still available.
+
+Stuck during setup? Ask for help in the [Nullstrap Discord server](https://discord.gg/v822sD6pRF).
 
 ## Building
 
