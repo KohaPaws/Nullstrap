@@ -17,7 +17,7 @@ A third-party Android launcher and utility for Roblox, based on [Chevstrap](http
 [![Version][badge-repo-latest]][repo-latest]
 [![Stars][badge-repo-stars]][repo-stargazer]
 
-[Website and info](https://kohapaws.github.io/Nullstrap/) • [Discord Server](https://discord.gg/v822sD6pRF) • [Latest Release][repo-latest] • [All Releases][repo-releases]
+[Website and info](https://nullstrap.vercel.app/) • [Discord Server](https://discord.gg/v822sD6pRF) • [Latest Release][repo-latest] • [All Releases][repo-releases]
 
 </div>
 
