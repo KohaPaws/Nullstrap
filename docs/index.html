@@ -15,8 +15,10 @@
     @media(max-width:600px){.container{width:min(100% - 2rem,42rem)}.header{padding:18px 0;align-items:flex-start;flex-wrap:wrap}.brand{min-height:44px}.navigation{gap:0 12px}.navigation a{font-size:12px}.hero{padding:76px 0 72px}.section{padding:65px 0}.footer{flex-direction:column}.actions .button{flex:1 1 100%}.release{padding:20px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
   </style>
-</head>
-<body>
+<style>
+.language-prompt[hidden]{display:none}.language-prompt{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:1rem;background:rgb(0 0 0/.65)}.language-prompt-card{width:min(100%,28rem);padding:1.5rem;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 20px 60px rgb(0 0 0/.35)}.language-prompt-card h2{margin:0 0 .7rem;font-size:1.35rem}.language-prompt-card p:not(.eyebrow){color:var(--muted)}.language-prompt-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}.language-prompt-actions button{min-height:42px;padding:0 14px;border:1px solid var(--border);border-radius:6px;background:var(--button);color:var(--button-text);font-weight:650;cursor:pointer}.language-prompt-actions button:last-child{background:transparent;color:var(--text)}
+</style></head>
+<body><div id="language-prompt" class="language-prompt" hidden role="dialog" aria-labelledby="language-prompt-title" aria-describedby="language-prompt-text"><div class="language-prompt-card"><p class="eyebrow">Idioma / Language</p><h2 id="language-prompt-title">Usar Português?</h2><p id="language-prompt-text">Detectamos que você pode estar no Brasil ou em Portugal. Deseja manter o site em Português ou usar English?</p><div class="language-prompt-actions"><button type="button" id="keep-portuguese">Manter Português</button><button type="button" id="use-english">Use English</button></div></div></div>
   <div class="container">
     <header class="header">
       <a class="brand" href="#top"><img src="https://raw.githubusercontent.com/KohaPaws/Nullstrap/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="">nullstrap</a>
@@ -151,5 +153,53 @@
       loadRelease().catch(() => {});
     })();
   </script>
-</body>
+<script>
+(() => {
+  const supported = ['pt-BR', 'pt-PT'];
+  const detected = supported.includes(navigator.language);
+  const saved = localStorage.getItem('nullstrap-language');
+  const prompt = document.getElementById('language-prompt');
+  const pt = {
+    'Features':'Recursos','Changelog':'Novidades','Wiki':'Wiki','FAQ':'Perguntas frequentes',
+    'Download Latest APK':'Baixar APK mais recente','Setup Guide':'Guia de configuração',
+    'Capabilities':'Recursos','Discord Rich Presence':'Rich Presence do Discord',
+    'Server Location & Preferred Region':'Localização do servidor e região preferida',
+    'Recent Activity & Game History':'Atividade recente e histórico de jogos',
+    'Fast Flags & Custom Themes':'Fast Flags e temas personalizados',
+    'Setup & requirements':'Configuração e requisitos','Device Requirements':'Requisitos do dispositivo',
+    'Official APK Download':'Download oficial do APK','Discord & Access Setup':'Configuração do Discord e acessos',
+    'Safe Usage & Local Builds':'Uso seguro e builds locais','Important:':'Importante:',
+    'Is Nullstrap safe and open source?':'O Nullstrap é seguro e de código aberto?',
+    'Can using it get my account banned?':'Usar o app pode banir minha conta?',
+    'Is root access mandatory?':'O acesso root é obrigatório?',
+    'Why do some servers fail to rejoin?':'Por que alguns servidores não podem ser acessados novamente?',
+    'Privacy':'Privacidade','Terms':'Termos'
+  };
+  function translate() {
+    document.documentElement.lang = 'pt-BR';
+    document.querySelectorAll('a, h2, h3, summary, .pill, .step-number').forEach(el => {
+      const key = el.textContent.trim();
+      if (pt[key]) el.textContent = pt[key];
+    });
+    const replacements = [
+      ['An Android utility and launcher for Roblox, inspired by Chevstrap and Bloxstrap.', 'Um utilitário e launcher Android para Roblox, inspirado no Chevstrap e no Bloxstrap.'],
+      ['Find the latest APK on GitHub Releases.', 'Encontre o APK mais recente nas releases do GitHub.'],
+      ['Download and install the APK only from the', 'Baixe e instale o APK somente pelas'],
+      ['Stuck during setup? Ask for help in the', 'Precisa de ajuda na configuração? Pergunte no'],
+      ['Nullstrap is an independent, MIT-licensed project based on Chevstrap and Bloxstrap. Not affiliated with Roblox Corporation.', 'Nullstrap é um projeto independente, licenciado pelo MIT, baseado no Chevstrap e no Bloxstrap. Não é afiliado à Roblox Corporation.']
+    ];
+    document.querySelectorAll('p').forEach(el => replacements.forEach(([a,b]) => { if (el.textContent.includes(a)) el.textContent = el.textContent.replace(a,b); }));
+    document.querySelectorAll('.tags').forEach(el => { el.textContent = el.textContent.replace('Server Location · Region Picker','Localização · Seletor de região').replace('Local Storage · Rejoin','Armazenamento local · Reentrada').replace('Discord SDK · RPC','SDK do Discord · RPC').replace('FFlags · Liquid Glass · Themes','FFlags · Liquid Glass · Temas'); });
+  }
+  function choose(language) {
+    localStorage.setItem('nullstrap-language', language);
+    prompt.hidden = true;
+    if (language === 'pt') translate();
+  }
+  if (saved === 'pt') translate();
+  else if (saved !== 'en' && detected) prompt.hidden = false;
+  document.getElementById('keep-portuguese').addEventListener('click', () => choose('pt'));
+  document.getElementById('use-english').addEventListener('click', () => choose('en'));
+})();
+</script></body>
 </html>
