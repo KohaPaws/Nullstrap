@@ -17,14 +17,14 @@
   </style>
 <style>
 .language-prompt[hidden]{display:none}.language-prompt{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:1rem;background:rgb(0 0 0/.65)}.language-prompt-card{width:min(100%,28rem);padding:1.5rem;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 20px 60px rgb(0 0 0/.35)}.language-prompt-card h2{margin:0 0 .7rem;font-size:1.35rem}.language-prompt-card p:not(.eyebrow){color:var(--muted)}.language-prompt-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}.language-prompt-actions button{min-height:42px;padding:0 14px;border:1px solid var(--border);border-radius:6px;background:var(--button);color:var(--button-text);font-weight:650;cursor:pointer}.language-prompt-actions button:last-child{background:transparent;color:var(--text)}
-</style></head>
+</style><style>.language-toggle{min-height:44px;padding:0 10px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;font-size:12px;font-weight:650}.language-toggle:hover{background:var(--surface)}</style></head>
 <body><div id="language-prompt" class="language-prompt" hidden role="dialog" aria-labelledby="language-prompt-title" aria-describedby="language-prompt-text"><div class="language-prompt-card"><p class="eyebrow">Idioma / Language</p><h2 id="language-prompt-title">Usar Português?</h2><p id="language-prompt-text">Detectamos que você pode estar no Brasil ou em Portugal. Deseja manter o site em Português ou usar English?</p><div class="language-prompt-actions"><button type="button" id="keep-portuguese">Manter Português</button><button type="button" id="use-english">Use English</button></div></div></div>
   <div class="container">
     <header class="header">
       <a class="brand" href="#top"><img src="https://raw.githubusercontent.com/KohaPaws/Nullstrap/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="">nullstrap</a>
       <nav class="navigation" aria-label="Main navigation">
         <a href="#features">Features</a><a href="#changelog">Changelog</a><a href="#wiki">Wiki</a><a href="#faq">FAQ</a><a href="https://github.com/KohaPaws/Nullstrap">GitHub ↗</a>
-        <button class="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☼</button>
+        <button class="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☼</button><button class="language-toggle" id="english-language-toggle" type="button" title="Switch to English">EN</button>
       </nav>
     </header>
     <main id="top">
@@ -200,6 +200,47 @@
   else if (saved !== 'en' && detected) prompt.hidden = false;
   document.getElementById('keep-portuguese').addEventListener('click', () => choose('pt'));
   document.getElementById('use-english').addEventListener('click', () => choose('en'));
+})();
+</script><script>
+(() => {
+  if (localStorage.getItem('nullstrap-language') !== 'pt') return;
+  document.documentElement.lang = 'pt-BR';
+  const translations = new Map([
+    ['Features','Recursos'],['Changelog','Novidades'],['Wiki','Wiki'],['FAQ','Perguntas frequentes'],['GitHub ↗','GitHub ↗'],
+    ['Download Latest APK','Baixar APK mais recente'],['Setup Guide','Guia de configuração'],['Latest release','Lançamento mais recente'],
+    ['Capabilities','Recursos'],['Discord Rich Presence','Rich Presence do Discord'],['Server Location & Preferred Region','Localização do servidor e região preferida'],
+    ['Recent Activity & Game History','Atividade recente e histórico de jogos'],['Fast Flags & Custom Themes','Fast Flags e temas personalizados'],
+    ['Setup & requirements','Configuração e requisitos'],['Device Requirements','Requisitos do dispositivo'],['Official APK Download','Download oficial do APK'],
+    ['Discord & Access Setup','Configuração do Discord e acessos'],['Safe Usage & Local Builds','Uso seguro e builds locais'],['Important:','Importante:'],
+    ['Is Nullstrap safe and open source?','O Nullstrap é seguro e de código aberto?'],['Can using it get my account banned?','Usar o app pode banir minha conta?'],
+    ['Is root access mandatory?','O acesso root é obrigatório?'],['Why do some servers fail to rejoin?','Por que alguns servidores não podem ser acessados novamente?'],
+    ['All releases →','Todas as versões →'],['Download Latest APK ↗','Baixar APK mais recente ↗'],['Privacy','Privacidade'],['Terms','Termos'],
+    ['Android 8.0 – 16+','Android 8.0 – 16+'],['Kotlin','Kotlin'],['Shizuku / Root / Dualspace','Shizuku / Root / Dualspace'],['MIT License','Licença MIT'],
+    ['Discord SDK · RPC','SDK do Discord · RPC'],['Server Location · Region Picker','Localização · Seletor de região'],
+    ['Local Storage · Rejoin','Armazenamento local · Reentrada'],['FFlags · Liquid Glass · Themes','FFlags · Liquid Glass · Temas']
+  ]);
+  const paragraphs = [
+    ['An Android utility and launcher for Roblox, inspired by Chevstrap and Bloxstrap. Bring Discord Rich Presence, server region lookups, Fast Flags, and quick game rejoining together in one place.','Um utilitário e launcher Android para Roblox, inspirado no Chevstrap e no Bloxstrap. Tenha Rich Presence do Discord, localização de servidores, Fast Flags e reentrada rápida em jogos em um só lugar.'],
+    ['Find the latest APK on GitHub Releases.','Encontre o APK mais recente nas releases do GitHub.'],
+    ['Display your active Roblox session using Discord’s Social SDK and your Discord app session or a linked account.','Exiba sua sessão ativa do Roblox usando o Social SDK do Discord, sua sessão do app Discord ou uma conta vinculada.'],
+    ['See your active server’s geography using RoValra or ipinfo.io, and choose a preferred region for public joins.','Veja a localização do seu servidor usando RoValra ou ipinfo.io e escolha uma região preferida para entrar em servidores públicos.'],
+    ['Launch recent experiences with a landscape loading screen, or rejoin active, non-reserved servers.','Abra experiências recentes com uma tela de carregamento horizontal ou entre novamente em servidores ativos e não reservados.'],
+    ['Configure engine FFlags and make the interface yours with Dark, Light, Midnight, three Blossom themes, Compact GUI, and Liquid Glass.','Configure FFlags do mecanismo e personalize a interface com os temas Dark, Light, Midnight, Blossom, Compact GUI e Liquid Glass.'],
+    ['Download and install the APK only from the official GitHub releases.','Baixe e instale o APK somente pelas releases oficiais do GitHub.'],
+    ['Configure Shizuku, root, or your virtual space if needed. Download the Discord SDK in Nullstrap, then use the Discord app session or link an account.','Configure Shizuku, root ou seu espaço virtual, se necessário. Baixe o SDK do Discord no Nullstrap e use a sessão do app ou vincule uma conta.'],
+    ['Avoid modified clients and exploits. Preferences stay on your device, and you can build from source with ./gradlew assembleDebug.','Evite clientes modificados e exploits. As preferências ficam no seu dispositivo e você pode compilar o projeto com ./gradlew assembleDebug.'],
+    ['A server may have expired, closed, or be reserved. Only active, joinable servers can be rejoined from history.','Um servidor pode ter expirado, fechado ou ser reservado. Apenas servidores ativos e acessíveis podem ser reabertos pelo histórico.'],
+    ['No third-party utility can guarantee account safety. Use Nullstrap responsibly and avoid modified Roblox clients, exploits, memory manipulation, and unsafe third-party tools.','Nenhum utilitário de terceiros pode garantir a segurança da conta. Use o Nullstrap com responsabilidade e evite clientes modificados, exploits, manipulação de memória e ferramentas inseguras.'],
+    ['No. Some features or setups may require Shizuku, root, or a compatible virtual space, but root is not always required.','Não. Alguns recursos podem exigir Shizuku, root ou um espaço virtual compatível, mas root nem sempre é necessário.'],
+    ['Nullstrap is open source under the MIT License, so you can inspect the code yourself. Download it only from the official releases.','O Nullstrap é de código aberto sob a Licença MIT, então você pode inspecionar o código. Baixe-o somente pelas releases oficiais.'],
+    ['Stuck during setup? Ask for help in the Nullstrap Discord server.','Precisa de ajuda na configuração? Pergunte no servidor do Nullstrap no Discord.'],
+    ['Nullstrap is an independent, MIT-licensed project based on Chevstrap and Bloxstrap. Not affiliated with Roblox Corporation.','Nullstrap é um projeto independente, licenciado pelo MIT, baseado no Chevstrap e no Bloxstrap. Não é afiliado à Roblox Corporation.']
+  ];
+  const all=[...document.querySelectorAll('a,h2,h3,summary,.pill,.tags,.step p,.feature p,.faq p,.lead,.metadata,.footer p')];
+  all.forEach(el=>{const key=el.textContent.trim();if(translations.has(key))el.textContent=translations.get(key);});
+  all.forEach(el=>{for(const [en,pt] of paragraphs){if(el.textContent.includes(en))el.textContent=el.textContent.replace(en,pt);}});
+  const b=document.getElementById('english-language-toggle');
+  if(b)b.addEventListener('click',()=>{localStorage.setItem('nullstrap-language','en');location.reload();});
 })();
 </script></body>
 </html>
