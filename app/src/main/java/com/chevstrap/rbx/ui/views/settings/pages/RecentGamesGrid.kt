@@ -51,10 +51,10 @@ object RecentGamesGrid {
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             entries.chunked(columns).forEach { line ->
-                val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                val row = EqualHeightRow(context)
                 line.forEachIndexed { index, entry ->
                     row.addView(tile(context, entry, entry.key == activeKey, dense, onFavoritesChanged),
-                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                             val start = if (!dense && index == 0) 0 else px(4f)
                             val end = if (!dense && index == columns - 1) 0 else px(4f)
                             setMargins(start, px(6f), end, px(6f))
@@ -215,6 +215,25 @@ object RecentGamesGrid {
                         image.setImageBitmap(bitmap)
                     }
                 }
+            }
+        }
+    }
+
+    private class EqualHeightRow(context: Context) : LinearLayout(context) {
+        init { orientation = HORIZONTAL }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            for (index in 0 until childCount) {
+                val child = getChildAt(index)
+                if (child.visibility == View.GONE) continue
+                val params = child.layoutParams as LayoutParams
+                if (params.height != ViewGroup.LayoutParams.WRAP_CONTENT) continue
+                val height = (measuredHeight - paddingTop - paddingBottom - params.topMargin - params.bottomMargin).coerceAtLeast(0)
+                child.measure(
+                    MeasureSpec.makeMeasureSpec(child.measuredWidth, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
+                )
             }
         }
     }

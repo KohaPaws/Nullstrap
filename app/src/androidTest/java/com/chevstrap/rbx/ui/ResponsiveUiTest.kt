@@ -3,6 +3,7 @@ package com.chevstrap.rbx.ui
 import android.content.Context
 import android.content.res.Configuration
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -166,6 +167,42 @@ class ResponsiveUiTest {
                         assertTrue(tiles.all { it.right <= row.width })
                         assertEquals(1, buttons.mapIndexed { index, button -> tiles[index].top + button.top }.distinct().size)
                         assertTrue(buttons.all { it.height >= LauncherSampleUi.px(context, 48f) })
+                    }
+                }
+            } finally { App.config.data.compactGuiEnabled = original }
+        }
+    }
+
+    @Test
+    fun recentAndHistoryGridsHaveVisibleHeightInsideScrollView() {
+        val base = ApplicationProvider.getApplicationContext<Context>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val original = App.config.data.compactGuiEnabled
+            try {
+                App.config.data.compactGuiEnabled = true
+                for (dense in listOf(false, true)) for (count in listOf(1, 2, 3, 6)) {
+                    val entries = (1..count).map { index ->
+                        GamesHistoryStore.Entry("game-$index", index.toLong(), index.toLong(), "", ServerType.PUBLIC,
+                            if (index % 2 == 0) "A title that wraps onto a second line" else "Short", "", "", 1, 2)
+                    }
+                    val scroll = android.widget.ScrollView(base)
+                    val content = LinearLayout(base).apply { orientation = LinearLayout.VERTICAL }
+                    val grid = RecentGamesGrid.create(base, entries, dense = dense) as LinearLayout
+                    content.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                    scroll.addView(content)
+                    val width = LauncherSampleUi.px(base, 320f)
+                    val height = LauncherSampleUi.px(base, 640f)
+                    scroll.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+                    scroll.layout(0, 0, scroll.measuredWidth, scroll.measuredHeight)
+                    assertTrue("Grid should have visible height for $count games, dense=$dense", grid.height > 0)
+                    for (rowIndex in 0 until grid.childCount) {
+                        val row = grid.getChildAt(rowIndex) as LinearLayout
+                        assertTrue("Each row should have visible height", row.height > LauncherSampleUi.px(base, 48f))
+                        for (tileIndex in 0 until minOf(count - rowIndex * row.childCount, row.childCount)) {
+                            val tile = row.getChildAt(tileIndex) as LinearLayout
+                            assertTrue("Game tile should be visible", tile.width > 0 && tile.height > LauncherSampleUi.px(base, 48f))
+                            assertTrue("Game image should be visible", tile.getChildAt(0).height > 0)
+                        }
                     }
                 }
             } finally { App.config.data.compactGuiEnabled = original }
