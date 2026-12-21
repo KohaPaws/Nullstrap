@@ -109,7 +109,7 @@ object SettingsHome {
         fragment.addToggle("check_nullstrap_updates", context.getString(R.string.settings_check_updates),
             context.getString(R.string.settings_check_updates_description), parent,
             MethodPair(behaviour, BehaviourViewModel::checkNullstrapUpdates),
-            onToggle = { (fragment.activity as? SettingsActivity)?.refreshUpdateIndicator() })
+            onToggle = { (fragment.activity as? SettingsActivity)?.apply { refreshUpdateIndicator(); prepareUpdateNotifications() } })
 
         fragment.addSection(parent, "Monitor")
         fragment.addMonitor()

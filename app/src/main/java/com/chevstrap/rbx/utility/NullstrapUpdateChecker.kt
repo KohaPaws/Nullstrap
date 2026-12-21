@@ -16,6 +16,9 @@ object NullstrapUpdateChecker {
 
     fun isUpdateAvailable(): Boolean = latestNewerRelease() != null
 
+    internal fun shouldNotify(release: String, installed: String, lastNotified: String?): Boolean =
+        isNewer(release, installed) && (lastNotified.isNullOrBlank() || isNewer(release, lastNotified))
+
     internal fun shouldShowWarning(release: String, ignoredRelease: String?, ignoreCount: Int): Boolean =
         release != ignoredRelease || ignoreCount < 3
 

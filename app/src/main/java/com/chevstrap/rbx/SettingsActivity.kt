@@ -14,6 +14,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -47,6 +48,7 @@ import com.chevstrap.rbx.utility.DiscordOAuth
 import com.chevstrap.rbx.utility.Notice
 import com.chevstrap.rbx.utility.NoticeManager
 import com.chevstrap.rbx.utility.NullstrapUpdateChecker
+import com.chevstrap.rbx.utility.ReleaseNotificationWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,6 +56,9 @@ import java.io.File
 import java.io.FileOutputStream
 
 class SettingsActivity : AppCompatActivity() {
+    private val updateNotificationPermission = registerForActivityResult(RequestPermission()) { granted ->
+        if (granted) ReleaseNotificationWorker.checkSoon(applicationContext)
+    }
     private lateinit var viewModel: SettingsScreenViewModel
 
     private lateinit var settingsScreen: SettingsScreen
@@ -106,6 +111,21 @@ class SettingsActivity : AppCompatActivity() {
         noticeCheckPending = savedInstanceState == null
         refreshNotice()
         handleOAuthCallbackIntent(intent)
+        if (savedInstanceState == null) prepareUpdateNotifications()
+    }
+
+    fun prepareUpdateNotifications() {
+        if (!App.config.data.checkNullstrapUpdates) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            AppPermissions.isDeclined(Manifest.permission.POST_NOTIFICATIONS)) {
+            val preferences = getSharedPreferences("release_notifications", MODE_PRIVATE)
+            if (!preferences.getBoolean("permission_requested", false)) {
+                preferences.edit().putBoolean("permission_requested", true).apply()
+                updateNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            ReleaseNotificationWorker.checkSoon(applicationContext)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

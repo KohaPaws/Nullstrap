@@ -239,7 +239,7 @@ object DynamicIslandOverlay {
             )
         } else {
             artwork.setImageResource(
-                R.drawable.ic_launcher_foreground
+                R.drawable.chevstrap_icon
             )
         }
     }

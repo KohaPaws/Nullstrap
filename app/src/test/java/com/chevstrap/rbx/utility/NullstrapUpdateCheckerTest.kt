@@ -20,6 +20,15 @@ class NullstrapUpdateCheckerTest {
         assertTrue(NullstrapUpdateChecker.shouldShowWarning("v2.0.5", "v2.0.4", 3))
     }
 
+    @Test fun releaseNotificationsOnlyShowForNewerUnnotifiedVersions() {
+        assertTrue(NullstrapUpdateChecker.shouldNotify("v2.0.7", "2.0.6", null))
+        assertFalse(NullstrapUpdateChecker.shouldNotify("v2.0.7", "2.0.6", "2.0.7"))
+        assertFalse(NullstrapUpdateChecker.shouldNotify("v2.0.6", "2.0.6", null))
+        assertFalse(NullstrapUpdateChecker.shouldNotify("bad-tag", "2.0.6", null))
+        assertFalse(NullstrapUpdateChecker.shouldNotify("v2.0.7", "2.0.6", "v2.0.8"))
+        assertTrue(NullstrapUpdateChecker.shouldNotify("v2.1.0", "2.0.6", "v2.0.9"))
+    }
+
     @Test fun previewAccessUsesApprovedDiscordIds() {
         assertTrue(NullstrapUpdateChecker.isPreviewTester("552862591286771724"))
         assertTrue(NullstrapUpdateChecker.isPreviewTester("567808001763704853"))

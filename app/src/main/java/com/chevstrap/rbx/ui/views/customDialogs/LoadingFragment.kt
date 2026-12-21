@@ -136,7 +136,6 @@ class LoadingFragment : DialogFragment() {
         val muted = FluentTheme.MUTED
         val subtle = FluentTheme.SUBTLE
         val accent = FluentTheme.ACCENT
-        val accentFill = FluentTheme.ACCENT_FILL
         progressIndeterminate?.indeterminateTintList = ColorStateList.valueOf(accent.toColorInt())
         val radius = dp(if (compact) 14f else 18f).toFloat()
 
@@ -148,11 +147,7 @@ class LoadingFragment : DialogFragment() {
         val pad = dp(if (compact) 18f else 22f)
         card.setPadding(pad, pad, pad, pad)
 
-        iconWrap.background = GradientDrawable().apply {
-            cornerRadius = dp(12f).toFloat()
-            setColor(accentFill.toColorInt())
-            setStroke(dp(1f).coerceAtLeast(1), border.toColorInt())
-        }
+        iconWrap.background = null
         icon.clearColorFilter()
 
         cancel.background = GradientDrawable().apply {

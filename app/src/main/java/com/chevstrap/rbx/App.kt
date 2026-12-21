@@ -11,6 +11,7 @@ import com.chevstrap.rbx.models.persistable.ConfigData
 import com.chevstrap.rbx.utility.AfkRejoinManager
 import com.chevstrap.rbx.utility.HTTPFetcher
 import com.chevstrap.rbx.utility.SessionActionsNotifier
+import com.chevstrap.rbx.utility.ReleaseNotificationWorker
 import com.chevstrap.rbx.utility.playtime.PlaytimeRecorder
 import com.chevstrap.rbx.utility.profiles.ProfileStore
 import android.net.ConnectivityManager
@@ -38,6 +39,7 @@ class App : Application() {
         PlaytimeRecorder.install()
         AfkRejoinManager.install()
         SessionActionsNotifier.install()
+        ReleaseNotificationWorker.schedule(applicationContext)
         ProfileStore.ensureDefault()
     }
 

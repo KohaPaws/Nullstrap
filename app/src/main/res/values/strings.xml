@@ -22,8 +22,11 @@
     <string name="settings_liquid_glass">Liquid Glass</string>
     <string name="settings_liquid_glass_description">Try translucent panels, soft reflections and bright edges across the app. This visual preview works best with a custom background.</string>
     <string name="settings_check_updates">Check for Nullstrap updates</string>
-    <string name="settings_check_updates_description">Check GitHub for a newer published release.</string>
+    <string name="settings_check_updates_description">Check GitHub for new releases, including in the background, and notify once per version.</string>
     <string name="update_available">A new update is available</string>
+    <string name="release_notification_channel">Release updates</string>
+    <string name="release_notification_title">Update available! %1$s</string>
+    <string name="release_notification_text">Tap to view the latest release.</string>
 
     <!-- About -->
     <string name="about_contributors_code_title">Code</string>

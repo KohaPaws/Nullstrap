@@ -118,6 +118,7 @@ android {
 
 dependencies {
     implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
     implementation(files(layout.buildDirectory.file("generated/discord-sdk/discord_partner_sdk.aar")).builtBy(prepareDiscordSdk))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
