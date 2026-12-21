@@ -52,7 +52,7 @@ class GamesHistoryFragment : Fragment() {
         val root = view.findViewById<LinearLayout>(R.id.linear2)
         viewLifecycleOwner.lifecycleScope.launch {
             val (history, totals) = withContext(Dispatchers.IO) {
-                GamesHistoryStore.recentGames(Int.MAX_VALUE) to PlaytimeStore.summary().experiences.associate { it.key to it.totalMillis }
+                GamesHistoryStore.gameHistory() to PlaytimeStore.summary().experiences.associate { it.key to it.totalMillis }
             }
             render(root, history, totals)
         }

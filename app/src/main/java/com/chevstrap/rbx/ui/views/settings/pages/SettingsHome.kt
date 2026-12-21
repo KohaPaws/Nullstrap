@@ -1,6 +1,10 @@
 package com.chevstrap.rbx.ui.views.settings.pages
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
 import android.widget.LinearLayout
 import com.chevstrap.rbx.R
 import com.chevstrap.rbx.SettingsActivity
@@ -110,6 +114,20 @@ object SettingsHome {
             context.getString(R.string.settings_check_updates_description), parent,
             MethodPair(behaviour, BehaviourViewModel::checkNullstrapUpdates),
             onToggle = { (fragment.activity as? SettingsActivity)?.apply { refreshUpdateIndicator(); prepareUpdateNotifications() } })
+
+        fragment.addButton(
+            context.getString(R.string.settings_notifications_title),
+            context.getString(R.string.settings_notifications_description),
+            parent,
+            MethodAction {
+                val notificationSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                val appSettings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+                if (runCatching { fragment.startActivity(notificationSettings) }.isFailure &&
+                    runCatching { fragment.startActivity(appSettings) }.isFailure
+                ) Toast.makeText(context, R.string.settings_notifications_unavailable, Toast.LENGTH_SHORT).show()
+            }
+        )
 
         fragment.addSection(parent, "Monitor")
         fragment.addMonitor()

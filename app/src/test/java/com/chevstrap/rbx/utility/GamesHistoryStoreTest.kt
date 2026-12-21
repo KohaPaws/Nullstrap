@@ -44,4 +44,17 @@ class GamesHistoryStoreTest {
         assertEquals(8, history.size)
         assertEquals("game-2", allGames.last().key)
     }
+
+    @Test
+    fun historyShowsUpTo250GamesSeparatelyFromSixRecentGames() {
+        val entries = (1L..260L).map { entry("game-$it", it, it * 10, it * 100) }
+        val recent = GamesHistoryStore.uniqueGames(entries, GamesHistoryStore.RECENT_ACTIVITY_LIMIT)
+        val history = GamesHistoryStore.uniqueGames(entries, GamesHistoryStore.GAME_HISTORY_LIMIT)
+
+        assertEquals(6, recent.size)
+        assertEquals(250, history.size)
+        assertEquals("game-260", history.first().key)
+        assertEquals("game-11", history.last().key)
+        assertEquals(260, entries.size)
+    }
 }

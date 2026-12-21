@@ -92,14 +92,16 @@ object RecentGamesGrid {
                 }
                 true
             }
-            val image = SquareImage(context).apply {
+            val image = SquareImage(context, if (dense) null else px(64f)).apply {
                 setImageResource(R.drawable.lucide_gamepad_2)
                 imageTintList = ColorStateList.valueOf(FluentTheme.SUBTLE.toColorInt())
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
                 background = LauncherSampleUi.rounded(context, FluentTheme.SURFACE_2, FluentTheme.CARD_RADIUS, FluentTheme.BORDER)
                 clipToOutline = true
             }
-            addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+            })
             loadThumbnail(entry.thumbnailUrl, image)
             addView(LauncherSampleUi.label(context, (if (isFavorite(context, entry)) "★ " else "") + entry.name.ifBlank { "Place ${entry.placeId}" }, 12f, FluentTheme.TEXT, true).apply {
                 maxLines = 2
@@ -219,10 +221,11 @@ object RecentGamesGrid {
         }
     }
 
-    private class SquareImage(context: Context) : androidx.appcompat.widget.AppCompatImageView(context) {
+    private class SquareImage(context: Context, private val maxSize: Int?) : androidx.appcompat.widget.AppCompatImageView(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            setMeasuredDimension(measuredWidth, measuredWidth)
+            val size = maxSize?.let { minOf(measuredWidth, it) } ?: measuredWidth
+            setMeasuredDimension(size, size)
         }
     }
 }

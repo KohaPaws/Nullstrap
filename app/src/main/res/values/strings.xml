@@ -27,6 +27,9 @@
     <string name="release_notification_channel">Release updates</string>
     <string name="release_notification_title">Update available! %1$s</string>
     <string name="release_notification_text">Tap to view the latest release.</string>
+    <string name="settings_notifications_title">App notifications</string>
+    <string name="settings_notifications_description">Open Android settings to disable or manage Nullstrap notifications.</string>
+    <string name="settings_notifications_unavailable">Could not open notification settings.</string>
 
     <!-- About -->
     <string name="about_contributors_code_title">Code</string>
