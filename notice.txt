@@ -1,11 +1,29 @@
 Warning: false
-Announcement: true
-Changelog: false
-Release: v2.0.5
+Announcement: false
+Changelog: true
+Release: v2.0.6
 
-Nullstrap v2.0.5
+Nullstrap v2.0.6 Release
 
-Whats next?
- - Since roblox blocked custom fonts, themes and other customization features from being added i ran out of ideas!
++ App
++ Aligned Compact GUI theme colors with the legacy interface.
++ Removed the Compact GUI's outer content frame.
++ Restored the previous Recent Activity and Game History grid layout.
++ Kept Recent Activity limited to six distinct games.
++ Set Game History to show up to 250 distinct games, with a Show more button.
++ Added the legacy Fast Flag quick tweaks to Compact GUI, collapsed by default.
++ Added background release checks and update notifications, once per version.
++ Added a Settings button for managing app notifications.
++ Updated app logo usages to use transparent artwork.
++ Updated the app version to 2.0.6.
 
- Please join the discord server and suggest stuff.
++ Website
++ Added Portuguese language options for Brazil and Portugal, with an English switch.
++ Updated navigation and moved the website link to Vercel.
++ Simplified the homepage and removed decorative animations from the legal pages.
++ Added Vercel Web Analytics to the homepage, privacy policy, and terms.
++ Updated the privacy policy to mention background release checks.
+
++ Documentation & Notices
++ Added local Gradle build instructions to the README.
++ Updated the in-app announcement to invite suggestions from the community.
