@@ -94,14 +94,12 @@ class FFlagsFragment : Fragment() {
         rows.action(str(R.string.menu_fflags_add_fast_flag_title), str(R.string.menu_fflags_add_fast_flag_description), R.drawable.lucide_plus, MethodAction { showEditor(null, null) }, true)
         rows.action("Add multiple FastFlags", "Paste a JSON object to save and apply several flags at once.", R.drawable.lucide_plus, MethodAction { showBulkEditor() }, true)
 
-        if (FluentTheme.compactGuiEnabled) {
-            rows.action(str(R.string.menu_fflags_tweaks_remove_title), str(R.string.menu_fflags_tweaks_remove_description), R.drawable.lucide_trash_2, MethodAction { requirePrivilege { confirmTweaksRemove() } }, true, LauncherSampleUi.DANGER)
-            rows.action(str(R.string.menu_fflags_tweaks_view_title), str(R.string.menu_fflags_tweaks_view_description), R.drawable.lucide_activity, MethodAction { requirePrivilege { viewTweaks() } }, true)
-        } else {
         rows.section(
             parent,
             str(R.string.menu_fflags_section_tweaks),
-            getString(R.string.menu_fflags_tweaks_count, FlagTweaks.currentTweaks().selectedCount)
+            getString(R.string.menu_fflags_tweaks_count, FlagTweaks.currentTweaks().selectedCount),
+            defaultCollapsed = FluentTheme.compactGuiEnabled,
+            stateKey = if (FluentTheme.compactGuiEnabled) "fflags_quick_tweaks_compact" else null
         )
         rows.toggle("tweaks_fps", str(R.string.menu_fflags_tweaks_fps_title), str(R.string.menu_fflags_tweaks_fps_description), MethodPair(viewModel, FFlagsViewModel::flagTweakFps), R.drawable.lucide_zap, onToggle = { refresh() })
         rows.toggle("tweaks_fps_counter", str(R.string.menu_fflags_tweaks_fps_counter_title), str(R.string.menu_fflags_tweaks_fps_counter_description), MethodPair(viewModel, FFlagsViewModel::flagTweakFpsCounter), R.drawable.lucide_activity, onToggle = { refresh() })
@@ -112,8 +110,6 @@ class FFlagsFragment : Fragment() {
         rows.action(str(R.string.menu_fflags_tweaks_apply_title), str(R.string.menu_fflags_tweaks_apply_description), R.drawable.lucide_play, MethodAction { requirePrivilege { applyTweaks() } }, true)
         rows.action(str(R.string.menu_fflags_tweaks_view_title), str(R.string.menu_fflags_tweaks_view_description), R.drawable.lucide_activity, MethodAction { requirePrivilege { viewTweaks() } }, true)
         rows.action(str(R.string.menu_fflags_tweaks_remove_title), str(R.string.menu_fflags_tweaks_remove_description), R.drawable.lucide_trash_2, MethodAction { requirePrivilege { confirmTweaksRemove() } }, true, LauncherSampleUi.DANGER)
-        }
-
         rows.section(parent, "Applied FastFlags")
         rows.row(title = "On-device flags file", subtitle = "Red flags are missing from the PC settings reference and may not apply. Android compatibility is not verified.", icon = R.drawable.lucide_info)
         val code = TextView(ctx).apply {

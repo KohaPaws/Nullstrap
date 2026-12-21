@@ -58,7 +58,7 @@ object RecentGamesGrid {
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 line.forEach { entry ->
                     row.addView(tile(context, entry, entry.key == activeKey, dense, onFavoritesChanged),
-                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
                             setMargins(px(4f), px(6f), px(4f), px(6f))
                         })
                 }
@@ -110,6 +110,7 @@ object RecentGamesGrid {
             addView(LauncherSampleUi.label(context, lastPlayed(entry), 10f, FluentTheme.SUBTLE).apply { maxLines = 2; if (dense && FluentTheme.compactGuiEnabled) minLines = 2 },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(2f) })
             if (FluentTheme.compactGuiEnabled) {
+                addView(View(context), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
                 addView(LauncherSampleUi.smallButton(context, context.getString(R.string.compact_game_play)) {
                     try {
                         entry.copy(jobId = "", serverType = ServerType.PUBLIC).rejoin(context)

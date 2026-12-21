@@ -24,9 +24,9 @@ class NullSampleRows(private val context: () -> Context?) {
         currentCard = null
     }
 
-    fun section(parent: LinearLayout, title: String, trailing: String? = null) {
+    fun section(parent: LinearLayout, title: String, trailing: String? = null, defaultCollapsed: Boolean = false, stateKey: String? = null) {
         val ctx = context() ?: return
-        currentCard = LauncherSampleUi.collapsibleSection(ctx, parent, title, trailing)
+        currentCard = LauncherSampleUi.collapsibleSection(ctx, parent, title, trailing, defaultCollapsed = defaultCollapsed, stateKey = stateKey)
     }
 
     fun row(

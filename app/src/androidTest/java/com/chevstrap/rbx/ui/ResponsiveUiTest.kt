@@ -135,4 +135,56 @@ class ResponsiveUiTest {
             assertTrue(tile.contentDescription.toString().contains("Tap for game actions"))
         }
     }
+
+    @Test
+    fun recentActivityPlayButtonsAlignForDifferentTitleLengths() {
+        val base = ApplicationProvider.getApplicationContext<Context>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val original = App.config.data.compactGuiEnabled
+            try {
+                App.config.data.compactGuiEnabled = true
+                for (widthDp in listOf(320, 420)) {
+                    val config = Configuration(base.resources.configuration).apply { screenWidthDp = widthDp; fontScale = 1.5f }
+                    val context = base.createConfigurationContext(config)
+                    val entries = (0..5).map { index ->
+                        GamesHistoryStore.Entry("game-$index", index + 1L, index + 1L, "", ServerType.PUBLIC,
+                            if (index % 2 == 0) "A long game title that wraps" else "Short", "", "", 1, 2)
+                    }
+                    val grid = RecentGamesGrid.create(context, entries, dense = false) as LinearLayout
+                    val width = LauncherSampleUi.px(context, widthDp.toFloat())
+                    grid.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                    grid.layout(0, 0, grid.measuredWidth, grid.measuredHeight)
+                    assertEquals(2, grid.childCount)
+                    for (i in 0 until grid.childCount) {
+                        val row = grid.getChildAt(i) as LinearLayout
+                        assertEquals(3, row.childCount)
+                        val tiles = (0 until row.childCount).map { row.getChildAt(it) as LinearLayout }
+                        val buttons = tiles.map { it.getChildAt(it.childCount - 1) }
+                        assertTrue(tiles.all { it.right <= row.width })
+                        assertEquals(1, buttons.mapIndexed { index, button -> tiles[index].top + button.top }.distinct().size)
+                        assertTrue(buttons.all { it.height >= LauncherSampleUi.px(context, 48f) })
+                    }
+                }
+            } finally { App.config.data.compactGuiEnabled = original }
+        }
+    }
+
+    @Test
+    fun compactQuickTweaksStartsCollapsedAndRemembersExpansion() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val preferences = context.getSharedPreferences("fluent_sections", Context.MODE_PRIVATE)
+        val key = "test_quick_tweaks_compact"
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            preferences.edit().remove(key).commit()
+            try {
+                val parent = LinearLayout(context)
+                val body = LauncherSampleUi.collapsibleSection(context, parent, "Quick tweaks", defaultCollapsed = true, stateKey = key)
+                assertEquals(View.GONE, body.visibility)
+                parent.getChildAt(0).performClick()
+                assertEquals(View.VISIBLE, body.visibility)
+                val recreated = LauncherSampleUi.collapsibleSection(context, LinearLayout(context), "Quick tweaks", defaultCollapsed = true, stateKey = key)
+                assertEquals(View.VISIBLE, recreated.visibility)
+            } finally { preferences.edit().remove(key).commit() }
+        }
+    }
 }
