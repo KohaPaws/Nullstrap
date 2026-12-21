@@ -51,13 +51,11 @@ object RecentGamesGrid {
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             entries.chunked(columns).forEach { line ->
-                val row = EqualHeightRow(context)
-                line.forEachIndexed { index, entry ->
+                val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                line.forEach { entry ->
                     row.addView(tile(context, entry, entry.key == activeKey, dense, onFavoritesChanged),
                         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                            val start = if (!dense && index == 0) 0 else px(4f)
-                            val end = if (!dense && index == columns - 1) 0 else px(4f)
-                            setMargins(start, px(6f), end, px(6f))
+                            setMargins(px(4f), px(6f), px(4f), px(6f))
                         })
                 }
                 repeat(columns - line.size) {
@@ -97,20 +95,17 @@ object RecentGamesGrid {
                 background = LauncherSampleUi.rounded(context, FluentTheme.SURFACE_2, FluentTheme.CARD_RADIUS, FluentTheme.BORDER)
                 clipToOutline = true
             }
-            addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
-            })
+            addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             loadThumbnail(entry.thumbnailUrl, image)
-            addView(LauncherSampleUi.label(context, (if (isFavorite(context, entry)) "★ " else "") + entry.name.ifBlank { "Place ${entry.placeId}" }, 12f, FluentTheme.TEXT, true).apply {
+            addView(LauncherSampleUi.label(context, (if (isFavorite(context, entry)) "★ " else "") + entry.name.ifBlank { "Place ${entry.placeId}" }, if (dense) 12f else 13f, FluentTheme.TEXT, true).apply {
                 maxLines = 2
-                if (dense && FluentTheme.compactGuiEnabled) minLines = 2
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(if (dense) 6f else 4f) })
-            addView(LauncherSampleUi.label(context, sessionText(entry, active), 10f, FluentTheme.MUTED).apply { maxLines = 2; if (dense && FluentTheme.compactGuiEnabled) minLines = 2 },
+                if (FluentTheme.compactGuiEnabled) minLines = 2
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(6f) })
+            addView(LauncherSampleUi.label(context, sessionText(entry, active), if (dense) 10f else 11f, FluentTheme.MUTED).apply { maxLines = 2; if (FluentTheme.compactGuiEnabled) minLines = 2 },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(3f) })
-            addView(LauncherSampleUi.label(context, lastPlayed(entry), 10f, FluentTheme.SUBTLE).apply { maxLines = 2; if (dense && FluentTheme.compactGuiEnabled) minLines = 2 },
+            addView(LauncherSampleUi.label(context, lastPlayed(entry), if (dense) 10f else 11f, FluentTheme.SUBTLE).apply { maxLines = 2; if (FluentTheme.compactGuiEnabled) minLines = 2 },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(2f) })
             if (FluentTheme.compactGuiEnabled) {
-                addView(View(context), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
                 addView(LauncherSampleUi.smallButton(context, context.getString(R.string.compact_game_play)) {
                     try {
                         entry.copy(jobId = "", serverType = ServerType.PUBLIC).rejoin(context)
@@ -215,25 +210,6 @@ object RecentGamesGrid {
                         image.setImageBitmap(bitmap)
                     }
                 }
-            }
-        }
-    }
-
-    private class EqualHeightRow(context: Context) : LinearLayout(context) {
-        init { orientation = HORIZONTAL }
-
-        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            for (index in 0 until childCount) {
-                val child = getChildAt(index)
-                if (child.visibility == View.GONE) continue
-                val params = child.layoutParams as LayoutParams
-                if (params.height != ViewGroup.LayoutParams.WRAP_CONTENT) continue
-                val height = (measuredHeight - paddingTop - paddingBottom - params.topMargin - params.bottomMargin).coerceAtLeast(0)
-                child.measure(
-                    MeasureSpec.makeMeasureSpec(child.measuredWidth, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
-                )
             }
         }
     }
