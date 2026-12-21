@@ -183,9 +183,8 @@ class SettingsScreen(
         val compact = FluentTheme.compactGuiEnabled
         content.background = GradientDrawable().apply {
             if (compact) {
-                setColor(if (hasBackground) ColorUtils.setAlphaComponent(FluentTheme.LAYER.toColorInt(), 0xD8) else FluentTheme.LAYER.toColorInt())
-                setStroke(stroke, FluentTheme.LAYER_STROKE.toColorInt())
-                cornerRadius = radius
+                // Keep the page background flat; individual controls provide their own borders.
+                setColor(if (hasBackground) Color.TRANSPARENT else FluentTheme.LAYER.toColorInt())
             } else {
                 if (hasBackground) {
                     setColor(Color.TRANSPARENT)
@@ -196,7 +195,7 @@ class SettingsScreen(
                 cornerRadii = if (isLandscapeNav) floatArrayOf(radius, radius, 0f, 0f, 0f, 0f, 0f, 0f) else floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
             }
         }
-        content.clipToOutline = true
+        content.clipToOutline = !compact
     }
 
     private fun hasCustomBackground(): Boolean =
