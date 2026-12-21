@@ -68,7 +68,9 @@ Stuck during setup? Ask for help in the [Nullstrap Discord server](https://disco
 
 ### Build locally
 git clone ⁦https://github.com/KohaPaws/Nullstrap.git⁩
+
 cd Nullstrap
+
 ./gradlew assembleDebug
 
 You can also use the repository's **CI (Debug)** GitHub Actions workflow for automated debug testing builds.
