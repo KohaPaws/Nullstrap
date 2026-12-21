@@ -74,6 +74,7 @@ class GamesHistoryFragment : Fragment() {
         })
         var query = ""
         var sort = 0
+        var visibleCount = 100
         val results = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         fun refreshResults() {
             val filtered = history.filter { it.name.contains(query, true) || it.creator.contains(query, true) || it.placeId.toString().contains(query) }
@@ -85,17 +86,23 @@ class GamesHistoryFragment : Fragment() {
             results.removeAllViews()
             if (ordered.isEmpty()) results.addView(LauncherSampleUi.label(ctx, "No matching games", 13f, FluentTheme.MUTED))
             else {
-                if (ordered.size > 100) results.addView(LauncherSampleUi.label(ctx, "Showing 100 of ${ordered.size} games; search to narrow results", 12f, FluentTheme.MUTED).apply { maxLines = 2 })
-                results.addView(RecentGamesGrid.create(ctx, ordered.take(100), dense = true) { refreshResults() })
+                results.addView(RecentGamesGrid.create(ctx, ordered.take(visibleCount), dense = true) { refreshResults() })
+                if (ordered.size > visibleCount) {
+                    results.addView(LauncherSampleUi.smallButton(ctx, "Show more (${ordered.size - visibleCount} remaining)") {
+                        visibleCount += 100
+                        refreshResults()
+                    })
+                }
             }
         }
-        root.addView(LauncherSampleUi.searchField(ctx, "Search games") { query = it.trim(); refreshResults() })
+        root.addView(LauncherSampleUi.searchField(ctx, "Search games") { query = it.trim(); visibleCount = 100; refreshResults() })
         val sortButton = LauncherSampleUi.smallButton(ctx, "Sort: recent") {
             sort = (sort + 1) % 3
             refreshResults()
         }
         sortButton.setOnClickListener {
             sort = (sort + 1) % 3
+            visibleCount = 100
             sortButton.text = when (sort) { 1 -> "Favorites"; 2 -> "Sort: playtime"; else -> "Sort: recent" }
             refreshResults()
         }

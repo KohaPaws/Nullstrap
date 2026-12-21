@@ -41,7 +41,7 @@ object RecentGamesGrid {
         val density = context.resources.displayMetrics.density
         fun px(dp: Float) = (dp * density + 0.5f).toInt()
         val availableDp = context.resources.configuration.screenWidthDp.coerceAtLeast(240) - 48
-        val columns = (availableDp / if (dense) 90 else 115).coerceIn(if (dense) 3 else 2, if (dense) 6 else 4)
+        val columns = if (dense) (availableDp / 90).coerceIn(3, 6) else 3
         val activeKey = runCatching {
             CustomWatcher.getInstance().activityWatcher?.let { watcher ->
                 if (watcher.isInExperience) watcher.data?.let(GamesHistoryStore::keyOf) else null

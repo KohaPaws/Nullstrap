@@ -247,8 +247,6 @@ class SettingsScreen(
             cornerRadius = dp(radiusDp).toFloat()
             setColor(
                 when {
-                    selected && compact && FluentTheme.liquidGlassEnabled -> FluentTheme.SURFACE_2.toColorInt()
-                    selected && compact -> ColorUtils.setAlphaComponent(FluentTheme.ACCENT.toColorInt(), 0x1F)
                     selected -> FluentTheme.ACCENT_FILL.toColorInt()
                     else -> Color.TRANSPARENT
                 }
@@ -279,7 +277,7 @@ class SettingsScreen(
         view.minimumHeight = dp(if (compact) 52f else if (isLandscapeNav) 60f else 54f)
         item.iconView.setColorFilter((if (selected) FluentTheme.ACCENT else FluentTheme.SUBTLE).toColorInt())
         item.iconView.alpha = 1f
-        item.labelView.setTextColor((if (selected) FluentTheme.ACCENT else if (compact) FluentTheme.MUTED else FluentTheme.SUBTLE).toColorInt())
+        item.labelView.setTextColor((if (selected) FluentTheme.ACCENT else FluentTheme.SUBTLE).toColorInt())
         item.labelView.typeface = Typeface.create(if (selected) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
         item.iconView.layoutParams = item.iconView.layoutParams.apply {
             val iconSize = dp(if (compact) 20f else 22f)
@@ -512,7 +510,6 @@ class SettingsScreen(
         linear024?.setBackgroundColor(
             when {
                 hasCustomBackground() -> ColorUtils.setAlphaComponent(divider, 0x88)
-                FluentTheme.compactGuiEnabled -> FluentTheme.BORDER.toColorInt()
                 else -> divider
             }
         )
@@ -526,7 +523,7 @@ class SettingsScreen(
             })
         }
         activity.findViewById<ImageView?>(R.id.imageview_brand)?.setColorFilter(
-            if (FluentTheme.compactGuiEnabled) FluentTheme.ON_ACCENT.toColorInt() else title
+            if (FluentTheme.compactGuiEnabled) FluentTheme.ACCENT.toColorInt() else title
         )
         activity.findViewById<TextView?>(R.id.textview_account_name)?.setTextColor(title)
         activity.findViewById<ImageView?>(R.id.imageview_account_chevron)?.setColorFilter(FluentTheme.MUTED.toColorInt())

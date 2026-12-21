@@ -339,7 +339,7 @@ class LauncherHomeFragment : Fragment() {
         val container = recentGamesContainer ?: return
         val generation = ++recentGamesGeneration
         viewLifecycleOwner.lifecycleScope.launch {
-            val entries = withContext(Dispatchers.IO) { com.chevstrap.rbx.utility.GamesHistoryStore.recentGames(6) }
+            val entries = withContext(Dispatchers.IO) { com.chevstrap.rbx.utility.GamesHistoryStore.recentActivity() }
             val ctx = context ?: return@launch
             if (generation != recentGamesGeneration || recentGamesContainer !== container) return@launch
             container.removeAllViews()

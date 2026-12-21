@@ -36,6 +36,7 @@ object GamesHistoryStore {
 
     private const val FILE_NAME = "games_history.json"
     private const val MAX_ENTRIES = 100
+    internal const val RECENT_ACTIVITY_LIMIT = 6
     private val lock = Any()
     private var cachedEntries: List<Entry>? = null
 
@@ -76,6 +77,8 @@ object GamesHistoryStore {
     fun read(limit: Int = MAX_ENTRIES): List<Entry> = synchronized(lock) { readAll().take(limit) }
 
     fun recentGames(limit: Int): List<Entry> = synchronized(lock) { uniqueGames(readAll(), limit) }
+
+    fun recentActivity(): List<Entry> = recentGames(RECENT_ACTIVITY_LIMIT)
 
     internal fun uniqueGames(entries: List<Entry>, limit: Int): List<Entry> {
         val knownUniverses = entries.filter { it.universeId != 0L }
