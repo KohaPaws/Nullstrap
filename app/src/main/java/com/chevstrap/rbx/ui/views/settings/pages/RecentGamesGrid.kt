@@ -50,16 +50,14 @@ object RecentGamesGrid {
 
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            if (!dense) {
-                val inset = px(availableDp * 0.075f)
-                setPadding(inset, 0, inset, 0)
-            }
             entries.chunked(columns).forEach { line ->
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-                line.forEach { entry ->
+                line.forEachIndexed { index, entry ->
                     row.addView(tile(context, entry, entry.key == activeKey, dense, onFavoritesChanged),
                         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                            setMargins(px(4f), px(6f), px(4f), px(6f))
+                            val start = if (!dense && index == 0) 0 else px(4f)
+                            val end = if (!dense && index == columns - 1) 0 else px(4f)
+                            setMargins(start, px(6f), end, px(6f))
                         })
                 }
                 repeat(columns - line.size) {
@@ -92,7 +90,7 @@ object RecentGamesGrid {
                 }
                 true
             }
-            val image = SquareImage(context, if (dense) null else px(64f)).apply {
+            val image = SquareImage(context).apply {
                 setImageResource(R.drawable.lucide_gamepad_2)
                 imageTintList = ColorStateList.valueOf(FluentTheme.SUBTLE.toColorInt())
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
@@ -221,11 +219,10 @@ object RecentGamesGrid {
         }
     }
 
-    private class SquareImage(context: Context, private val maxSize: Int?) : androidx.appcompat.widget.AppCompatImageView(context) {
+    private class SquareImage(context: Context) : androidx.appcompat.widget.AppCompatImageView(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            val size = maxSize?.let { minOf(measuredWidth, it) } ?: measuredWidth
-            setMeasuredDimension(size, size)
+            setMeasuredDimension(measuredWidth, measuredWidth)
         }
     }
 }

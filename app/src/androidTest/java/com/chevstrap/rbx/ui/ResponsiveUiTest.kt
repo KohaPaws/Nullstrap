@@ -160,7 +160,9 @@ class ResponsiveUiTest {
                         assertEquals(3, row.childCount)
                         val tiles = (0 until row.childCount).map { row.getChildAt(it) as LinearLayout }
                         val buttons = tiles.map { it.getChildAt(it.childCount - 1) }
-                        assertTrue(tiles.all { it.getChildAt(0).width <= LauncherSampleUi.px(context, 64f) })
+                        assertTrue(tiles.all { it.getChildAt(0).width == it.width })
+                        assertEquals(0, tiles.first().left)
+                        assertEquals(row.width, tiles.last().right)
                         assertTrue(tiles.all { it.right <= row.width })
                         assertEquals(1, buttons.mapIndexed { index, button -> tiles[index].top + button.top }.distinct().size)
                         assertTrue(buttons.all { it.height >= LauncherSampleUi.px(context, 48f) })
