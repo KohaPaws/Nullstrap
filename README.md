@@ -94,7 +94,7 @@ The server may be expired, closed, or reserved. Only active, joinable servers ca
 - Based on [Chevstrap](https://github.com/FrosSky/Chevstrap), which is based on [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap).
 - Thanks to @mstudio45 and @proto-pawz!
 - this project is also AI Assisted.
-
+[Powered By Rovalra](https://www.rovalra.com/)
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
