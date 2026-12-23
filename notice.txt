@@ -1,6 +1,6 @@
 Warning: false
-Announcement: false
-Changelog: true
+Announcement: true
+Changelog: false
 Release: v2.0.6
 
 Join Our Discord server!
