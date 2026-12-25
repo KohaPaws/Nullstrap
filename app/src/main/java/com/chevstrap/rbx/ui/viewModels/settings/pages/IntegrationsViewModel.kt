@@ -123,6 +123,13 @@ class IntegrationsViewModel {
             }
         }
 
+    var discordShowNullstrapActivity: Boolean
+        get() = App.config.data.discordShowNullstrapActivity
+        set(value) {
+            App.config.data.discordShowNullstrapActivity = value
+            com.chevstrap.rbx.integrations.NullstrapFocusedPresence.refresh()
+        }
+
     var discordAuthMode: String
         get() = PrefsManager.getDiscordAuthMode()
         set(value) {

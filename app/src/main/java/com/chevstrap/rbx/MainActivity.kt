@@ -157,6 +157,16 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        com.chevstrap.rbx.integrations.NullstrapFocusedPresence.setFocus(this, hasFocus, "Launcher")
+    }
+
+    override fun onPause() {
+        com.chevstrap.rbx.integrations.NullstrapFocusedPresence.setFocus(this, false, "")
+        super.onPause()
+    }
+
     private fun disableRootAccess() {
         App.config.data.useRootAccess = false
         App.config.save()

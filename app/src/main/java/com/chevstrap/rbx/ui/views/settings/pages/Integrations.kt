@@ -214,6 +214,15 @@ object Integrations {
         )
 
         fragment.addToggle(
+            "show_nullstrap_activity",
+            ResourceManagerEx.getStringOrEmpty(context, R.string.menu_integrations_show_nullstrap_activity_title),
+            ResourceManagerEx.getStringOrEmpty(context, R.string.menu_integrations_show_nullstrap_activity_description),
+            parentLayout,
+            MethodPair(viewModel, IntegrationsViewModel::discordShowNullstrapActivity),
+            null
+        )
+
+        fragment.addToggle(
             "allow_activity_joining",
             ResourceManagerEx.getStringOrEmpty(
                 context,

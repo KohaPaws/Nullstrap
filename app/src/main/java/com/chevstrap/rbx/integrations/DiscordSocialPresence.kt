@@ -22,6 +22,7 @@ object DiscordSocialPresence {
     private var linking = false
     private var linkError: String? = null
     private var lastPresence: String? = null
+    private val presence = PresenceSelection()
     private val linkListeners = CopyOnWriteArrayList<() -> Unit>()
 
     fun isAccountLinkEnabled(): Boolean = PrefsManager.isSdkAccountLinkEnabled()
@@ -85,7 +86,7 @@ object DiscordSocialPresence {
         PrefsManager.clearSdkAccountLink()
         linkError = null
         notifyLinkListeners()
-        lastPresence?.let { update(it) }
+        main.post { lastPresence?.let(::publish) }
     }
 
     private fun handleLinkEvent(event: String): Boolean {
@@ -109,7 +110,7 @@ object DiscordSocialPresence {
                 linkError = null
                 RpcStatus.setLive(RpcStatus.State.CONNECTED)
                 notifyLinkListeners()
-                lastPresence?.let { update(it) }
+                lastPresence?.let(::publish)
                 return true
             }
             event.startsWith("AUTH_USER:") -> {
@@ -188,15 +189,27 @@ object DiscordSocialPresence {
     }
 
     fun update(json: String) = main.post {
+        presence.game = json
+        if (presence.focused == null) publish(json)
+    }
+
+    fun setFocusedPresence(json: String?) = main.post {
+        if (presence.focused == json) return@post
+        presence.focused = json
+        val selected = presence.current()
+        if (selected == null) clearPublished() else publish(selected)
+    }
+
+    private fun publish(json: String) {
         lastPresence = json
         if (!initialized || !PrefsManager.isSdkMode() || !PrefsManager.isSdkInstalled()) {
             RpcStatus.reportFailure("Open Nullstrap before starting Discord Rich Presence.")
-            return@post
+            return
         }
         try {
             if (isAccountLinkEnabled() && !linkedReady) {
                 if (!linking && linkError == null) resumeLinkedAccount()
-                return@post
+                return
             }
             startNative()
             val activity = JSONObject(json)
@@ -236,6 +249,11 @@ object DiscordSocialPresence {
     }
 
     fun clear() = main.post {
+        presence.game = null
+        if (presence.focused == null) clearPublished()
+    }
+
+    private fun clearPublished() {
         lastPresence = null
         generation++
         pending = false

@@ -707,6 +707,7 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
 
+        com.chevstrap.rbx.integrations.NullstrapFocusedPresence.setPage(this, presencePageTitle(whatPage))
         settingsScreen.setPageTitle(
             viewModel.getPageTitle(whatPage)
         )
@@ -1115,6 +1116,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        com.chevstrap.rbx.integrations.NullstrapFocusedPresence.setFocus(this, false, "")
         App.saveConfigIfChanged()
         super.onPause()
     }
@@ -1137,6 +1139,17 @@ class SettingsActivity : AppCompatActivity() {
             } catch (_: Exception) {
             }
         }
+    }
+
+    private fun presencePageTitle(page: String?): String = when (page) {
+        null -> "Launcher"
+        SettingsScreenViewModel.PAGE_SETTINGS -> "Settings"
+        else -> viewModel.getPageTitle(page).ifBlank { page }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        com.chevstrap.rbx.integrations.NullstrapFocusedPresence.setFocus(this, hasFocus, presencePageTitle(viewModel.currentPage))
     }
 
     override fun onPostResume() {
