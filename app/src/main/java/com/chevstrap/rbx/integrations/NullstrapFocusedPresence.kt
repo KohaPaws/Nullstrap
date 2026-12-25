@@ -42,11 +42,12 @@ object NullstrapFocusedPresence {
             DiscordSocialPresence.setFocusedPresence(null)
             return
         }
-        DiscordSocialPresence.setFocusedPresence(payload(page).toString())
+        DiscordSocialPresence.setFocusedPresence(payload(page, App.config.data.discordShowNullstrapGithubButton).toString())
     }
 
-    internal fun payload(currentPage: String): JSONObject = JSONObject()
-            .put("name", "ROBLOX")
+    internal fun payload(currentPage: String, showGithubButton: Boolean): JSONObject {
+        val activity = JSONObject()
+            .put("name", "Roblox")
             .put("details", "Editing Nullstrap")
             .put("state", currentPage.ifBlank { "Launcher" }.take(128))
             .put("assets", JSONObject()
@@ -54,6 +55,10 @@ object NullstrapFocusedPresence {
                 .put("large_text", "Roblox")
                 .put("small_image", NULLSTRAP_IMAGE)
                 .put("small_text", "Nullstrap"))
-            .put("buttons", JSONArray().put("Get Nullstrap"))
-            .put("metadata", JSONObject().put("button_urls", JSONArray().put(PROJECT_URL)))
+        if (showGithubButton) {
+            activity.put("buttons", JSONArray().put("Get Nullstrap"))
+                .put("metadata", JSONObject().put("button_urls", JSONArray().put(PROJECT_URL)))
+        }
+        return activity
+    }
 }

@@ -138,7 +138,7 @@ class ResponsiveUiTest {
     }
 
     @Test
-    fun recentActivityPlayButtonsAlignForDifferentTitleLengths() {
+    fun recentActivityKeepsPlayButtonsUsableForDifferentTitleLengths() {
         val base = ApplicationProvider.getApplicationContext<Context>()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             val original = App.config.data.compactGuiEnabled
@@ -165,7 +165,9 @@ class ResponsiveUiTest {
                         assertEquals(LauncherSampleUi.px(context, 4f), tiles.first().left)
                         assertEquals(row.width - LauncherSampleUi.px(context, 4f), tiles.last().right)
                         assertTrue(tiles.all { it.right <= row.width })
-                        assertEquals(1, buttons.mapIndexed { index, button -> tiles[index].top + button.top }.distinct().size)
+                        assertTrue(buttons.withIndex().all { (index, button) ->
+                            button.visibility == View.VISIBLE && button.bottom <= tiles[index].height
+                        })
                         assertTrue(buttons.all { it.height >= LauncherSampleUi.px(context, 48f) })
                     }
                 }

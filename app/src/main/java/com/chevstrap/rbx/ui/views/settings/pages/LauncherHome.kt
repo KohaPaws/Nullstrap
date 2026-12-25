@@ -213,6 +213,21 @@ object LauncherHome {
             )
         }
 
+        fragment.addToggle(
+            "show_nullstrap_activity",
+            NullUiRows.string(context, R.string.menu_integrations_show_nullstrap_activity_title),
+            NullUiRows.string(context, R.string.menu_integrations_show_nullstrap_activity_description),
+            parent,
+            MethodPair(integrations, IntegrationsViewModel::discordShowNullstrapActivity)
+        )
+        fragment.addToggle(
+            "show_nullstrap_github_button",
+            NullUiRows.string(context, R.string.menu_integrations_show_nullstrap_github_button_title),
+            NullUiRows.string(context, R.string.menu_integrations_show_nullstrap_github_button_description),
+            parent,
+            MethodPair(integrations, IntegrationsViewModel::discordShowNullstrapGithubButton)
+        )
+
         fragment.addSection(
             parent,
             NullUiRows.string(

@@ -41,6 +41,7 @@ data class ConfigData(
     var discordSetOnlineStatus: String = "online",
     var discordAllowCustomPresence: Boolean = true,
     var discordShowNullstrapActivity: Boolean = true,
+    var discordShowNullstrapGithubButton: Boolean = true,
     var discordVerifiedCustomPresenceOnly: Boolean = false,
     var autoexecuteDir: String = "/storage/emulated/0/Delta/Autoexecute",
     var autoexecuteTreeUri: String = "",

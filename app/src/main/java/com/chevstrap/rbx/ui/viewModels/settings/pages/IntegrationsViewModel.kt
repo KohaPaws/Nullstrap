@@ -130,6 +130,13 @@ class IntegrationsViewModel {
             com.chevstrap.rbx.integrations.NullstrapFocusedPresence.refresh()
         }
 
+    var discordShowNullstrapGithubButton: Boolean
+        get() = App.config.data.discordShowNullstrapGithubButton
+        set(value) {
+            App.config.data.discordShowNullstrapGithubButton = value
+            com.chevstrap.rbx.integrations.NullstrapFocusedPresence.refresh()
+        }
+
     var discordAuthMode: String
         get() = PrefsManager.getDiscordAuthMode()
         set(value) {

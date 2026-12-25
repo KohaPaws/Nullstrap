@@ -223,6 +223,15 @@ object Integrations {
         )
 
         fragment.addToggle(
+            "show_nullstrap_github_button",
+            ResourceManagerEx.getStringOrEmpty(context, R.string.menu_integrations_show_nullstrap_github_button_title),
+            ResourceManagerEx.getStringOrEmpty(context, R.string.menu_integrations_show_nullstrap_github_button_description),
+            parentLayout,
+            MethodPair(viewModel, IntegrationsViewModel::discordShowNullstrapGithubButton),
+            null
+        )
+
+        fragment.addToggle(
             "allow_activity_joining",
             ResourceManagerEx.getStringOrEmpty(
                 context,

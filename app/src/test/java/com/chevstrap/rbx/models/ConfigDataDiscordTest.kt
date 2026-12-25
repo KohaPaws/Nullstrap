@@ -13,6 +13,12 @@ class ConfigDataDiscordTest {
         assertTrue(Json.decodeFromString<ConfigData>("{}").discordShowNullstrapActivity)
         assertFalse(Json.decodeFromString<ConfigData>("""{"discordShowNullstrapActivity":false}""").discordShowNullstrapActivity)
     }
+
+    @Test fun nullstrapGithubButtonIsEnabledByDefaultAndRemembersOff() {
+        assertTrue(ConfigData().discordShowNullstrapGithubButton)
+        assertTrue(Json.decodeFromString<ConfigData>("{}").discordShowNullstrapGithubButton)
+        assertFalse(Json.decodeFromString<ConfigData>("""{"discordShowNullstrapGithubButton":false}""").discordShowNullstrapGithubButton)
+    }
     @Test fun customPresenceDefaultsToEnabled() {
         assertTrue(ConfigData().discordAllowCustomPresence)
         assertTrue(Json.decodeFromString<ConfigData>("{}").discordAllowCustomPresence)
