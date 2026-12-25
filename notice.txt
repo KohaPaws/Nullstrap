@@ -1,8 +1,20 @@
 Warning: false
-Announcement: true
-Changelog: false
-Release: v2.0.6
+Announcement: false
+Changelog: True
+Release: v2.0.7
 
-Join Our Discord server!
-You can find it on Settings > Credits 
-or the repo!
+# Nullstrap changelog — December 25, 2026 - Merry Christmas everyone! - Join our discord!
+
+## Discord Rich Presence
++ Added a "Show Nullstrap activity" toggle, enabled by default.
++ Discord now shows "Editing Nullstrap" and the current page while Nullstrap is focused.
++ Added a Roblox large image and a transparent Nullstrap small icon.
++ Added a "Get Nullstrap" button linking to the GitHub repository.
++ Restores the latest Roblox game activity when Nullstrap loses focus.
+
+## Other
++ Added a README banner.
++ Updated the app version to 2.0.7.
+- Removed bits of old code
+
+# BIG UPDATE PLANNED FOR EARLY 2027!
