@@ -19,7 +19,7 @@ object PrivateServerStore {
     private val lock = Any()
     private var installed = false
 
-    data class Saved(val id: String, val name: String, val link: String, val placeId: Long, val universeId: Long, val savedAt: Long)
+    data class Saved(val id: String, val name: String, val link: String, val placeId: Long, val universeId: Long, val savedAt: Long, val gameName: String = "")
     internal data class ValidLink(val url: String, val placeId: Long?)
     private data class Pending(val name: String, val link: String, val placeId: Long?, val requestedAt: Long)
     private data class State(val saved: List<Saved>, val pending: Pending?)
@@ -88,9 +88,31 @@ object PrivateServerStore {
             .sortedByDescending { it.savedAt }
     }
 
+    fun all(): List<Saved> = synchronized(lock) { read().saved.sortedByDescending { it.savedAt } }
+
     fun remove(id: String) = synchronized(lock) {
         val state = read()
         write(state.copy(saved = state.saved.filterNot { it.id == id }))
+    }
+
+    fun removeMany(ids: Set<String>): Int = synchronized(lock) {
+        if (ids.isEmpty()) return@synchronized 0
+        val state = read()
+        val remaining = state.saved.filterNot { it.id in ids }
+        val removed = state.saved.size - remaining.size
+        if (removed > 0) write(state.copy(saved = remaining))
+        removed
+    }
+
+    internal fun updateGameDetails(id: String, placeId: Long, universeId: Long, gameName: String): Unit = synchronized(lock) {
+        val state = read()
+        val updated = state.saved.map { saved ->
+            if (saved.id != id || saved.placeId != placeId) saved else saved.copy(
+                universeId = if (universeId > 0) universeId else saved.universeId,
+                gameName = gameName.trim().takeIf { it.isNotEmpty() } ?: saved.gameName
+            )
+        }
+        if (updated != state.saved) write(state.copy(saved = updated))
     }
 
     internal fun recordStarted(data: ActivityData) = synchronized(lock) {
@@ -107,14 +129,18 @@ object PrivateServerStore {
         if (pending.placeId != null && pending.placeId != data.placeId && pending.placeId != data.rootPlaceId) return@synchronized
         val existing = state.saved.firstOrNull { it.link == pending.link }
         val savedAt = maxOf(now, (state.saved.maxOfOrNull { it.savedAt } ?: 0L) + 1L)
-        val saved = Saved(existing?.id ?: UUID.randomUUID().toString(), pending.name, pending.link, data.placeId, data.universeId, savedAt)
+        val gameName = data.universeDetails?.data?.name.orEmpty().ifBlank { existing?.gameName.orEmpty() }
+        val saved = Saved(existing?.id ?: UUID.randomUUID().toString(), pending.name, pending.link, data.placeId, data.universeId, savedAt, gameName)
         write(State(state.saved.filterNot { it.link == pending.link } + saved, null))
     }
 
     internal fun recordUniverse(data: ActivityData): Unit = synchronized(lock) {
         if (!App.config.data.compactPlusEnabled || data.placeId <= 0 || data.universeId <= 0) return@synchronized
         val state = read()
-        val changed = state.saved.map { if (it.placeId == data.placeId && it.universeId != data.universeId) it.copy(universeId = data.universeId) else it }
+        val gameName = data.universeDetails?.data?.name.orEmpty()
+        val changed = state.saved.map {
+            if (it.placeId == data.placeId) it.copy(universeId = data.universeId, gameName = gameName.ifBlank { it.gameName }) else it
+        }
         if (changed != state.saved) write(state.copy(saved = changed))
     }
 
@@ -128,20 +154,22 @@ object PrivateServerStore {
         if (!file.exists() && !File(file.path + ".bak").exists()) return State(emptyList(), null)
         val json = JSONObject(FileTool.safeRead(file))
         val array = json.optJSONArray("saved") ?: JSONArray()
-        val saved = (0 until array.length()).map { index ->
-            val item = array.getJSONObject(index)
-            Saved(item.getString("id"), item.getString("name"), item.getString("link"), item.getLong("placeId"), item.optLong("universeId"), item.getLong("savedAt"))
-        }
+        val saved = (0 until array.length()).map { index -> parseSaved(array.getJSONObject(index)) }
         val p = json.optJSONObject("pending")
         val pending = p?.let { Pending(it.getString("name"), it.getString("link"), it.optLong("placeId").takeIf { id -> id > 0 }, it.getLong("requestedAt")) }
         return State(saved, pending)
     }
 
+    internal fun parseSaved(item: JSONObject): Saved = Saved(
+        item.getString("id"), item.getString("name"), item.getString("link"), item.getLong("placeId"),
+        item.optLong("universeId"), item.getLong("savedAt"), item.optString("gameName")
+    )
+
     private fun write(state: State) {
         val saved = JSONArray()
         state.saved.forEach { item ->
             saved.put(JSONObject().put("id", item.id).put("name", item.name).put("link", item.link)
-                .put("placeId", item.placeId).put("universeId", item.universeId).put("savedAt", item.savedAt))
+                .put("placeId", item.placeId).put("universeId", item.universeId).put("savedAt", item.savedAt).put("gameName", item.gameName))
         }
         val json = JSONObject().put("saved", saved)
         state.pending?.let { pending ->

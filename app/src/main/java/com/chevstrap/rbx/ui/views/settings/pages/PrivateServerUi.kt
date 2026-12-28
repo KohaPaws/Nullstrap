@@ -23,17 +23,22 @@ object PrivateServerUi {
         val link = FluentDialog.inputField(activity, "Roblox private server link", inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         val body = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
+            isFocusableInTouchMode = true
             val padding = LauncherSampleUi.px(activity, 24f)
             setPadding(padding, 0, padding, padding)
             addView(name, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(link, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = LauncherSampleUi.px(activity, 12f)
             })
+            addView(PrivateServerListUi.create(activity), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = LauncherSampleUi.px(activity, 20f)
+            })
+            requestFocus()
         }
         FluentDialog.showContent(
             activity, "Join private server", body, "Join",
             subtitle = "Enter a name and Roblox private server link. The next detected game will be associated with it; activity tracking requires Roblox access.",
-            secondaryText = activity.getString(android.R.string.cancel), showKeyboard = true,
+            secondaryText = activity.getString(android.R.string.cancel),
             onPrimary = {
                 val serverName = name.text.toString().trim()
                 val url = link.text.toString().trim()
@@ -80,35 +85,31 @@ object PrivateServerUi {
             return
         }
         if (saved == null) Toast.makeText(context, "No saved private server for this game", Toast.LENGTH_SHORT).show()
-        else if (!open(context, saved.link)) Toast.makeText(context, "Could not open the private server link", Toast.LENGTH_SHORT).show()
+        else confirmJoin(context, saved)
     }
 
     fun showSaved(context: Context, entry: GamesHistoryStore.Entry) {
         val activity = FluentDialog.activity(context) ?: return
-        val servers = try { PrivateServerStore.forGame(entry.placeId, entry.universeId) } catch (_: Exception) {
-            Toast.makeText(context, "Could not load saved private servers", Toast.LENGTH_SHORT).show()
-            return
+        val body = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            val inset = LauncherSampleUi.px(activity, 24f)
+            setPadding(inset, 0, inset, inset)
+            addView(PrivateServerListUi.create(activity, entry))
         }
-        if (servers.isEmpty()) {
-            FluentDialog.showText(activity, "Saved private servers", "No private servers saved for this game yet.", activity.getString(android.R.string.ok))
-            return
-        }
-        FluentDialog.showList(activity, "Saved private servers", servers.map { server ->
-            FluentDialog.Item(server.name, "Join or remove") { showServerActions(context, entry, server) }
-        }, activity.getString(android.R.string.cancel))
+        FluentDialog.showContent(activity, "Saved private servers", body, activity.getString(android.R.string.ok))
     }
 
-    private fun showServerActions(context: Context, entry: GamesHistoryStore.Entry, server: PrivateServerStore.Saved) {
+    fun confirmJoin(context: Context, server: PrivateServerStore.Saved) {
         val activity = FluentDialog.activity(context) ?: return
-        FluentDialog.showList(activity, server.name, listOf(
-            FluentDialog.Item("Join private server") {
-                if (!open(context, server.link)) Toast.makeText(context, "Could not open the private server link", Toast.LENGTH_SHORT).show()
-            },
-            FluentDialog.Item("Remove saved server") {
-                try { PrivateServerStore.remove(server.id); showSaved(context, entry) }
-                catch (_: Exception) { Toast.makeText(context, "Could not remove the saved server", Toast.LENGTH_SHORT).show() }
-            }
-        ), activity.getString(android.R.string.cancel))
+        val body = LauncherSampleUi.label(activity, "Join ${server.name}?", 14f, com.chevstrap.rbx.ui.components.FluentTheme.TEXT).apply {
+            maxLines = 4
+            val inset = LauncherSampleUi.px(activity, 24f)
+            setPadding(inset, 0, inset, inset)
+        }
+        FluentDialog.showContent(activity, "Join private server?", body, "Join", secondaryText = activity.getString(android.R.string.cancel), onPrimary = {
+            if (!open(context, server.link)) Toast.makeText(context, "Could not open the private server link", Toast.LENGTH_SHORT).show()
+            true
+        })
     }
 
     private fun open(context: Context, link: String): Boolean {

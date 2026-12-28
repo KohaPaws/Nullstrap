@@ -12,11 +12,22 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.json.JSONObject
 import java.util.Date
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class PrivateServerStoreTest {
+    @Test fun olderSavedRecordsWithoutGameNamesRemainReadable() {
+        val old = JSONObject().put("id", "old-id").put("name", "Friends")
+            .put("link", "https://www.roblox.com/share?code=abcdef123456&type=Server")
+            .put("placeId", 123L).put("universeId", 456L).put("savedAt", 1L)
+        val saved = PrivateServerStore.parseSaved(old)
+        assertEquals("Friends", saved.name)
+        assertEquals(123L, saved.placeId)
+        assertEquals("", saved.gameName)
+    }
+
     @Test fun acceptsOnlyRobloxPrivateServerLinks() {
         assertNotNull(PrivateServerStore.validateLink("https://www.roblox.com/share?code=abcdef123456&type=Server"))
         assertEquals(123L, PrivateServerStore.validateLink("https://www.roblox.com/games/123/Game?privateServerLinkCode=abcdef123456")?.placeId)
@@ -51,9 +62,13 @@ class PrivateServerStoreTest {
             val secondSaved = saved.first { it.link == second }
             ids.add(secondSaved.id)
             assertEquals("Second server", secondSaved.name)
+            PrivateServerStore.updateGameDetails(firstSaved.id, place, universe, "Example game")
+            assertEquals("Example game", PrivateServerStore.all().first { it.id == firstSaved.id }.gameName)
+            PrivateServerStore.updateGameDetails(firstSaved.id, place + 1, universe, "Wrong game")
+            assertEquals("Example game", PrivateServerStore.all().first { it.id == firstSaved.id }.gameName)
             assertTrue(saved.indexOf(secondSaved) <= saved.indexOf(firstSaved))
             assertTrue(PrivateServerStore.forGame(place + 1, universe).any { it.id == secondSaved.id })
-            PrivateServerStore.remove(secondSaved.id)
+            assertEquals(1, PrivateServerStore.removeMany(setOf(secondSaved.id, "unknown-id")))
             assertFalse(PrivateServerStore.forGame(place, universe).any { it.id == secondSaved.id })
             assertTrue(PrivateServerStore.forGame(place, universe).any { it.id == firstSaved.id })
         } finally {

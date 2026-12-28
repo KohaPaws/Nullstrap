@@ -901,6 +901,7 @@ class ActivityWatcher {
                                     ) {
                                         updateServerType(activityData)
                                         GamesHistoryStore.upsert(activityData)
+                                        runCatching { com.chevstrap.rbx.utility.PrivateServerStore.recordUniverse(activityData) }
 
                                         if (isEnableRPC) {
                                             discordRPC?.setCurrentGame()
