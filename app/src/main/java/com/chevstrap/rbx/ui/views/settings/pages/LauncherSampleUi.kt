@@ -733,7 +733,7 @@ object LauncherSampleUi {
                 }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = px(context, 8f)
                 })
-                addView(accentButton(context, title, R.drawable.lucide_play, onClick),
+                addView(launchButtons(context, title, onClick),
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                         topMargin = px(context, 12f)
                     })
@@ -785,8 +785,20 @@ object LauncherSampleUi {
         top.addView(copy, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         hero.addView(top)
 
-        hero.addView(accentButton(context, title, R.drawable.lucide_play, onClick), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(context, FluentTheme.density(10f, 14f)) })
+        hero.addView(launchButtons(context, title, onClick), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(context, FluentTheme.density(10f, 14f)) })
         return hero
+    }
+
+    private fun launchButtons(context: Context, title: String, onClick: () -> Unit): View {
+        if (!App.config.data.compactPlusEnabled) return accentButton(context, title, R.drawable.lucide_play, onClick)
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(accentButton(context, title, R.drawable.lucide_play, onClick).apply { maxLines = 2 },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(smallButton(context, "Private server") { PrivateServerUi.showJoinPrompt(context) }.apply { maxLines = 2; minimumHeight = px(context, 48f) },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(context, 8f) })
+        }
     }
 
     class SwitchHolder(val view: View, private val render: (Boolean, Boolean) -> Unit, private val onChange: (Boolean) -> Unit) {

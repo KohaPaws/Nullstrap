@@ -17,6 +17,7 @@ data class ConfigData(
     var activityTrackerEnabled: Boolean = false,
     var appThemeInApp: String = "midnight",
     var compactGuiEnabled: Boolean = true,
+    var compactPlusEnabled: Boolean = false,
     var liquidGlassEnabled: Boolean = false,
     var backgroundImageUri: String = "",
     var showGameActivity: Boolean = false,

@@ -229,4 +229,38 @@ class ResponsiveUiTest {
             } finally { preferences.edit().remove(key).commit() }
         }
     }
+
+    @Test
+    fun compactPlusAddsSideBySideLauncherActionsOnlyWhenEnabled() {
+        val base = ApplicationProvider.getApplicationContext<Context>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val originalCompact = App.config.data.compactGuiEnabled
+            val originalPlus = App.config.data.compactPlusEnabled
+            try {
+                App.config.data.compactGuiEnabled = true
+                for (enabled in listOf(false, true)) {
+                    App.config.data.compactPlusEnabled = enabled
+                    val config = Configuration(base.resources.configuration).apply { screenWidthDp = 320; fontScale = 1.5f }
+                    val context = base.createConfigurationContext(config)
+                    val hero = LauncherSampleUi.hero(context, "Launch Roblox", emptyList()) { }
+                    val width = LauncherSampleUi.px(context, 320f)
+                    hero.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                    hero.layout(0, 0, hero.measuredWidth, hero.measuredHeight)
+                    val actions = hero.getChildAt(hero.childCount - 1)
+                    if (enabled) {
+                        assertTrue(actions is LinearLayout)
+                        val row = actions as LinearLayout
+                        assertEquals(2, row.childCount)
+                        assertTrue(row.getChildAt(0).right <= row.getChildAt(1).left)
+                        assertTrue((0..1).all { row.getChildAt(it).height >= LauncherSampleUi.px(context, 48f) })
+                    } else {
+                        assertTrue(actions is TextView)
+                    }
+                }
+            } finally {
+                App.config.data.compactGuiEnabled = originalCompact
+                App.config.data.compactPlusEnabled = originalPlus
+            }
+        }
+    }
 }

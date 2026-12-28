@@ -61,6 +61,14 @@ object SettingsHome {
         fragment.addSection(parent, context.getString(R.string.settings_beta_features))
         fragment.addCompactGuiBetaToggle()
         fragment.addToggle(
+            "compact_plus_enabled",
+            context.getString(R.string.settings_compact_plus),
+            context.getString(R.string.settings_compact_plus_description),
+            parent,
+            MethodPair(chevstrap, ChevstrapViewModel::compactPlusEnabled),
+            icon = R.drawable.lucide_sparkles
+        )
+        fragment.addToggle(
             "liquid_glass_enabled",
             context.getString(R.string.settings_liquid_glass) + " (Beta)",
             context.getString(R.string.settings_liquid_glass_description) + " Changes apply immediately.",

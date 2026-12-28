@@ -30,6 +30,8 @@
     <string name="settings_notifications_title">App notifications</string>
     <string name="settings_notifications_description">Open Android settings to disable or manage Nullstrap notifications.</string>
     <string name="settings_notifications_unavailable">Could not open notification settings.</string>
+    <string name="settings_compact_plus">Compact+</string>
+    <string name="settings_compact_plus_description">Try private-server links and saved servers in the launcher and game history.</string>
 
     <!-- About -->
     <string name="about_contributors_code_title">Code</string>

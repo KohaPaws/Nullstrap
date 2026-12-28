@@ -19,6 +19,15 @@ class ChevstrapViewModel {
             App.saveConfigIfChanged()
         }
 
+    var compactPlusEnabled: Boolean
+        get() = App.config.data.compactPlusEnabled
+        set(value) {
+            App.config.data.compactPlusEnabled = value
+            App.saveConfigIfChanged()
+            if (value) com.chevstrap.rbx.WatcherService.start(App.appContext)
+            else runCatching { com.chevstrap.rbx.utility.PrivateServerStore.clearPending() }
+        }
+
     var liquidGlassEnabled: Boolean
         get() = App.config.data.liquidGlassEnabled
         set(value) {

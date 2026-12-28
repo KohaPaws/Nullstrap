@@ -135,6 +135,10 @@ object RecentGamesGrid {
         if (entry.jobId.isNotBlank()) {
             actions.add(FluentDialog.Item("Rejoin server", "Expired or reserved servers may not be joinable") { launch(entry) })
         }
+        if (App.config.data.compactPlusEnabled) {
+            actions.add(FluentDialog.Item("Join last saved private server") { PrivateServerUi.joinLast(context, entry) })
+            actions.add(FluentDialog.Item("Saved private servers") { PrivateServerUi.showSaved(context, entry) })
+        }
         actions.add(FluentDialog.Item(if (isFavorite(context, entry)) "Remove favorite" else "Add favorite") {
             val preferences = context.getSharedPreferences("favorite_games", Context.MODE_PRIVATE)
             preferences.edit().putBoolean(favoriteKey(entry), !isFavorite(context, entry)).apply()

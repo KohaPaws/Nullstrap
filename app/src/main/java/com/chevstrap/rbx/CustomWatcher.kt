@@ -128,7 +128,8 @@ class CustomWatcher private constructor() {
         @JvmStatic
         fun isWatchingEnabled(): Boolean {
             val data = App.config.data
-            return data.showGameActivity ||
+            return data.compactPlusEnabled ||
+                    data.showGameActivity ||
                     data.afkAutoRejoinEnabled ||
                     data.playtimeTrackingEnabled ||
                     data.serverLocationIndicatorEnabled ||
