@@ -148,12 +148,12 @@ object PrivateServerListUi {
     internal fun serverRow(context: Context, server: PrivateServerStore.Saved, gameName: String, onJoin: () -> Unit, onDelete: () -> Unit): LinearLayout {
         fun px(value: Float) = LauncherSampleUi.px(context, value)
         return LinearLayout(context).apply {
-            orientation = HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = px(64f)
             setPadding(px(12f), px(8f), px(4f), px(8f))
             background = LauncherSampleUi.pressable(context, LauncherSampleUi.rounded(context, FluentTheme.SURFACE, FluentTheme.CONTROL_RADIUS, FluentTheme.BORDER))
-            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { setMargins(0, px(3f), 0, px(3f)) }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, px(3f), 0, px(3f)) }
             isClickable = true
             isFocusable = true
             setOnClickListener { onJoin() }
@@ -162,15 +162,15 @@ object PrivateServerListUi {
                 setImageResource(R.drawable.lucide_gamepad_2)
                 imageTintList = ColorStateList.valueOf(FluentTheme.MUTED.toColorInt())
             }, FrameLayout.LayoutParams(px(20f), px(20f), Gravity.CENTER))
-            addView(tile, LayoutParams(px(40f), px(40f)).apply { marginEnd = px(12f) })
-            val copy = LinearLayout(context).apply { orientation = VERTICAL }
+            addView(tile, LinearLayout.LayoutParams(px(40f), px(40f)).apply { marginEnd = px(12f) })
+            val copy = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             copy.addView(LauncherSampleUi.label(context, server.name, 14f, FluentTheme.TEXT, true).apply {
                 tag = "private-server-name-${server.id}"; maxLines = 2; ellipsize = TextUtils.TruncateAt.END
             })
             copy.addView(LauncherSampleUi.label(context, gameName, 12f, FluentTheme.MUTED).apply {
                 tag = "private-server-game-${server.id}"; maxLines = 2; ellipsize = TextUtils.TruncateAt.END
-            }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = px(4f) })
-            addView(copy, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(4f) })
+            addView(copy, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(LauncherSampleUi.iconButton(context, R.drawable.lucide_trash_2, FluentTheme.DANGER, onDelete).apply {
                 tag = "private-server-delete-${server.id}"; contentDescription = "Delete ${server.name}"
             })
