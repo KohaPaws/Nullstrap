@@ -1,5 +1,7 @@
 package com.chevstrap.rbx
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -21,6 +23,7 @@ import com.chevstrap.rbx.ui.components.FluentTheme
 import com.chevstrap.rbx.ui.views.settings.pages.LauncherSampleUi
 import com.chevstrap.rbx.utility.NullstrapApkUpdater
 import com.chevstrap.rbx.utility.RootShell
+import com.chevstrap.rbx.utility.UpdateCacheCleanup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -40,15 +43,22 @@ class UpdateInstallerActivity : AppCompatActivity() {
     private lateinit var progress: ProgressBar
     private lateinit var action: TextView
     private var downloaded: File? = null
+    private var cleanupToken: String? = null
     private var running: Job? = null
     private val main = Handler(Looper.getMainLooper())
     private val unknownSources = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (packageManager.canRequestPackageInstalls()) openAndroidInstaller()
         else showAction("Allow Nullstrap to install apps in Android settings, then try again.", "Try Android installer") { installWithAndroid() }
     }
+    private val installer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) UpdateCacheCleanup.schedule(applicationContext)
+        else UpdateCacheCleanup.cancel(applicationContext, cleanupToken)
+        cleanupToken = null
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        cleanupToken = savedInstanceState?.getString("update_cleanup_token")
         val source = if (intent.getStringExtra(EXTRA_SOURCE) == NullstrapApkUpdater.Source.DEBUG.name) NullstrapApkUpdater.Source.DEBUG else NullstrapApkUpdater.Source.STABLE
         val inset = LauncherSampleUi.px(this, 24f)
         val root = LinearLayout(this).apply {
@@ -77,6 +87,7 @@ class UpdateInstallerActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("downloaded_name", downloaded?.takeIf { it.isFile }?.name)
+        outState.putString("update_cleanup_token", cleanupToken)
         super.onSaveInstanceState(outState)
     }
 
@@ -121,9 +132,16 @@ class UpdateInstallerActivity : AppCompatActivity() {
             runCatching {
                 val identity = RootShell.execAsNativeRoot("id", 15_000L)
                 if (identity.exitCode != 0 || !identity.stdout.contains("uid=0")) throw IOException("Root access is unavailable.")
-                val result = RootShell.execAsNativeRoot("pm install -r ${RootShell.esc(apk.absolutePath)}", 120_000L)
-                if (result.exitCode != 0 || !result.stdout.contains("Success", ignoreCase = true)) {
-                    throw IOException("Android rejected the root installation.")
+                val token = UpdateCacheCleanup.prepare(applicationContext, apk)
+                try {
+                    val result = RootShell.execAsNativeRoot("pm install -r ${RootShell.esc(apk.absolutePath)}", 120_000L)
+                    if (result.exitCode != 0 || !result.stdout.contains("Success", ignoreCase = true)) {
+                        throw IOException("Android rejected the root installation.")
+                    }
+                    UpdateCacheCleanup.schedule(applicationContext)
+                } catch (e: Exception) {
+                    UpdateCacheCleanup.cancel(applicationContext, token)
+                    throw e
                 }
             }.exceptionOrNull()
         }
@@ -155,12 +173,22 @@ class UpdateInstallerActivity : AppCompatActivity() {
         val apk = downloaded ?: return
         try {
             val uri = FileProvider.getUriForFile(this, "$packageName.updatefiles", apk)
-            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+            val token = UpdateCacheCleanup.prepare(applicationContext, apk)
+            cleanupToken = token
+            val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).setData(uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                .putExtra(Intent.EXTRA_RETURN_RESULT, true)
             status.text = "Confirm the update in Android's installer."
-            startActivity(intent)
+            try {
+                installer.launch(intent)
+            } catch (_: ActivityNotFoundException) {
+                installer.launch(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).putExtra(Intent.EXTRA_RETURN_RESULT, true))
+            }
             showAction("Confirm the update in Android's installer.", "Open installer again") { openAndroidInstaller() }
         } catch (_: Exception) {
+            UpdateCacheCleanup.cancel(applicationContext, cleanupToken)
+            cleanupToken = null
             showAction("Could not open Android's installer.", "Try again") { openAndroidInstaller() }
         }
     }

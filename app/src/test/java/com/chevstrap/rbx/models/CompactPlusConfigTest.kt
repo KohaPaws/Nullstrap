@@ -7,9 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CompactPlusConfigTest {
-    @Test fun compactPlusDefaultsOffAndPersistsOptIn() {
-        assertFalse(ConfigData().compactPlusEnabled)
-        assertFalse(Json.decodeFromString<ConfigData>("{}").compactPlusEnabled)
-        assertTrue(Json.decodeFromString<ConfigData>("""{"compactPlusEnabled":true}""").compactPlusEnabled)
+    @Test fun compactPlusDefaultsOnAndPreservesOptOut() {
+        assertTrue(ConfigData().compactPlusEnabled)
+        assertTrue(Json.decodeFromString<ConfigData>("{}").compactPlusEnabled)
+        assertFalse(Json.decodeFromString<ConfigData>("""{"compactPlusEnabled":false}""").compactPlusEnabled)
     }
 }
