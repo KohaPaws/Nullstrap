@@ -34,7 +34,7 @@ A third-party Android launcher and utility for Roblox, based on [Chevstrap](http
 - **Themes & UI options** — Dark, Light, Midnight, Blossom Light, Blossom Dark, and Blossom Gradient themes, plus Compact GUI and Liquid Glass.
 - **Update checks** — Checks GitHub releases for newer published Nullstrap versions.
 - **Local data** — Settings and app data are stored locally on your device.
-
+- **Quick Private Servers** – A faster way to join private servers, built in nullstrap
 ## Requirements
 
 - **Android:** 8.0 to 16+
