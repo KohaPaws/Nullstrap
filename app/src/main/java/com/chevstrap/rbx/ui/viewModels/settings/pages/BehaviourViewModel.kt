@@ -7,6 +7,13 @@ import com.chevstrap.rbx.utility.PrivilegedShell
 
 class BehaviourViewModel {
 
+    var updateInstallMode: String
+        get() = App.config.data.updateInstallMode.takeIf { it == "root" } ?: "system"
+        set(value) {
+            App.config.data.updateInstallMode = if (value == "root") "root" else "system"
+            App.saveConfigIfChanged()
+        }
+
     var checkNullstrapUpdates: Boolean
         get() = App.config.data.checkNullstrapUpdates
         set(value) {

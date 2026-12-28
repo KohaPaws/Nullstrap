@@ -109,19 +109,28 @@ object SettingsHome {
             MethodAction { chevstrap.deleteActiveProfile() }
         )
 
-        fragment.addSection(
-            parent,
-            NullUiRows.string(
-                context,
-                R.string.menu_behaviour_title,
-                "Launcher behavior"
-            )
-        )
+        fragment.addSection(parent, context.getString(R.string.settings_general))
 
         fragment.addToggle("check_nullstrap_updates", context.getString(R.string.settings_check_updates),
             context.getString(R.string.settings_check_updates_description), parent,
             MethodPair(behaviour, BehaviourViewModel::checkNullstrapUpdates),
             onToggle = { (fragment.activity as? SettingsActivity)?.apply { refreshUpdateIndicator(); prepareUpdateNotifications() } })
+
+        fragment.addDropdown(
+            context.getString(R.string.settings_update_install_mode),
+            context.getString(R.string.settings_update_install_mode_description),
+            parent,
+            NullUiRows.options(listOf("Android installer" to "system", "Root (automatic)" to "root")),
+            MethodPair(behaviour, BehaviourViewModel::updateInstallMode)
+        )
+        fragment.addButton(
+            context.getString(R.string.settings_download_debug),
+            context.getString(R.string.settings_download_debug_description),
+            parent,
+            MethodAction {
+                fragment.startActivity(com.chevstrap.rbx.UpdateInstallerActivity.intent(context, com.chevstrap.rbx.utility.NullstrapApkUpdater.Source.DEBUG))
+            }
+        )
 
         fragment.addButton(
             context.getString(R.string.settings_notifications_title),

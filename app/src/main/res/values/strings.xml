@@ -26,10 +26,15 @@
     <string name="update_available">A new update is available</string>
     <string name="release_notification_channel">Release updates</string>
     <string name="release_notification_title">Update available! %1$s</string>
-    <string name="release_notification_text">Tap to view the latest release.</string>
+    <string name="release_notification_text">Tap to download and install the update.</string>
     <string name="settings_notifications_title">App notifications</string>
     <string name="settings_notifications_description">Open Android settings to disable or manage Nullstrap notifications.</string>
     <string name="settings_notifications_unavailable">Could not open notification settings.</string>
+    <string name="settings_general">General</string>
+    <string name="settings_update_install_mode">Update installation</string>
+    <string name="settings_update_install_mode_description">Choose Android confirmation or automatic installation with root.</string>
+    <string name="settings_download_debug">Download latest debug build</string>
+    <string name="settings_download_debug_description">Download the latest public CI debug APK and install it using the selected method.</string>
     <string name="settings_compact_plus">Compact+</string>
     <string name="settings_compact_plus_description">Try private-server links and saved servers in the launcher and game history.</string>
 

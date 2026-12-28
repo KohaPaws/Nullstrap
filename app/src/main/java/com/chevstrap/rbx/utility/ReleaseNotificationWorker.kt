@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -24,6 +23,7 @@ import androidx.work.WorkerParameters
 import com.chevstrap.rbx.App
 import com.chevstrap.rbx.BuildConfig
 import com.chevstrap.rbx.R
+import com.chevstrap.rbx.UpdateInstallerActivity
 import java.util.concurrent.TimeUnit
 
 class ReleaseNotificationWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
@@ -79,7 +79,7 @@ class ReleaseNotificationWorker(context: Context, parameters: WorkerParameters) 
                 CHANNEL_ID, context.getString(R.string.release_notification_channel), NotificationManager.IMPORTANCE_DEFAULT
             ))
             if (systemManager.getNotificationChannel(CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE) return
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(NullstrapUpdateChecker.RELEASE_URL))
+            val intent = UpdateInstallerActivity.intent(context, NullstrapApkUpdater.Source.STABLE)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val pendingIntent = PendingIntent.getActivity(
                 context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

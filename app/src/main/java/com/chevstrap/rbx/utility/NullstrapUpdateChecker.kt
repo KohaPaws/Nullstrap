@@ -9,6 +9,11 @@ object NullstrapUpdateChecker {
 
     fun latestRelease(): String? {
         val release = HTTPFetcher.getJson("$API/releases/latest", mapOf("User-Agent" to "Nullstrap/${BuildConfig.VERSION_NAME}")) as? JSONObject ?: return null
+        return stableTag(release)
+    }
+
+    internal fun stableTag(release: JSONObject): String? {
+        if (!release.has("draft") || release.optBoolean("draft", true) || !release.has("prerelease") || release.optBoolean("prerelease", true)) return null
         return release.optString("tag_name").takeIf { it.isNotBlank() }
     }
 

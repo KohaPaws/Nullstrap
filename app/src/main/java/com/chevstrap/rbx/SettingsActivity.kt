@@ -156,7 +156,7 @@ class SettingsActivity : AppCompatActivity() {
         val generation = ++updateCheckGeneration
         indicator.visibility = android.view.View.GONE
         indicator.setOnClickListener {
-            openLatestRelease()
+            installLatestRelease()
         }
         lifecycleScope.launch {
             val release = withContext(Dispatchers.IO) {
@@ -279,7 +279,7 @@ class SettingsActivity : AppCompatActivity() {
             body = warningBody("This version (${BuildConfig.VERSION_NAME}) is newer than the latest release ($release). Get the latest release${if (allowIgnore) " or ignore this warning" else ""}."),
             primaryText = "Get latest release",
             secondaryText = if (allowIgnore) "Ignore" else null,
-            onPrimary = { openLatestRelease() },
+            onPrimary = { installLatestRelease() },
             onSecondary = {}
         ).apply { setCancelable(false); setCanceledOnTouchOutside(false) }
     }
@@ -297,7 +297,7 @@ class SettingsActivity : AppCompatActivity() {
                 preferences.edit().putBoolean("hide_verification_error", true).apply()
                 true
             },
-            onSecondary = { openLatestRelease() }
+            onSecondary = { installLatestRelease() }
         ).apply { setCancelable(false); setCanceledOnTouchOutside(false) }
     }
 
@@ -315,11 +315,11 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
-    private fun openLatestRelease(): Boolean = try {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(NullstrapUpdateChecker.RELEASE_URL)))
+    private fun installLatestRelease(): Boolean = try {
+        startActivity(UpdateInstallerActivity.intent(this, com.chevstrap.rbx.utility.NullstrapApkUpdater.Source.STABLE))
         true
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(this, "No browser available", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Could not open the update installer", Toast.LENGTH_SHORT).show()
         false
     }
 
@@ -341,7 +341,7 @@ class SettingsActivity : AppCompatActivity() {
             primaryText = "Update",
             secondaryText = "Ignore",
             onPrimary = {
-                if (openLatestRelease()) {
+                if (installLatestRelease()) {
                     preferences.edit().remove("release").remove("ignore_count").apply()
                     true
                 } else false
