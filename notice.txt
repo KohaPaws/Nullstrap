@@ -1,20 +1,30 @@
 Warning: false
 Announcement: false
 Changelog: True
-Release: v2.0.7
+Release: v2.0.8
 
-# Nullstrap changelog — December 25, 2026 - Merry Christmas everyone! - Join our discord!
+# Nullstrap changelog — December 28, 2026 - Join our Discord!
+
+## In-app updates
++ Added in-app updates so you can download and install the latest release without leaving Nullstrap.
++ Choose between the Android installer and automatic root installation in Settings > General.
++ Update notifications now open the in-app updater.
++ Added an option to download and install the latest public debug build.
+
+## Compact+ & Private Servers
++ Added Compact+, enabled by default, with private-server links and saved servers in the launcher and game history.
++ Added a Private server button to save a link for the next detected game.
++ Added saved private server management with join, delete, delete all, and per-game lists.
++ Game history now supports joining the last saved private server or choosing from saved servers.
 
 ## Discord Rich Presence
-+ Added a "Show Nullstrap activity" toggle, enabled by default.
-+ Discord now shows "Editing Nullstrap" and the current page while Nullstrap is focused.
-+ Added a Roblox large image and a transparent Nullstrap small icon.
-+ Added a "Get Nullstrap" button linking to the GitHub repository.
-+ Restores the latest Roblox game activity when Nullstrap loses focus.
++ Added a background Idle activity that shows Roblox while Nullstrap is open in the background and no game is detected.
++ A detected Roblox game always takes priority over the Idle activity.
++ Fixed Discord activity creation when optional fields are empty.
 
 ## Other
-+ Added a README banner.
-+ Updated the app version to 2.0.7.
-- Removed bits of old code
++ Fixed the saved private server row layout.
++ Nullstrap now clears its internal and external cache after an in-app update finishes.
++ Updated the app version to 2.0.8.
 
 # BIG UPDATE PLANNED FOR EARLY 2027!
