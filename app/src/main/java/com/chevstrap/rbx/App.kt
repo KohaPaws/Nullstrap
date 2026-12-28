@@ -37,6 +37,7 @@ class App : Application() {
         runCatching { com.chevstrap.rbx.utility.DiscordOAuth.resetSessionIfClientChanged() }
 
         PlaytimeRecorder.install()
+        com.chevstrap.rbx.integrations.NullstrapIdlePresence.install(this)
         com.chevstrap.rbx.utility.PrivateServerStore.install()
         AfkRejoinManager.install()
         SessionActionsNotifier.install()

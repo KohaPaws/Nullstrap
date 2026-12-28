@@ -1,5 +1,6 @@
 package com.chevstrap.rbx
 
+import chevstrap.preference.PrefsManager
 import com.chevstrap.rbx.integrations.ActivityWatcher
 import com.chevstrap.rbx.integrations.RobloxDiscordRPC
 import com.chevstrap.rbx.models.entities.ActivityData
@@ -128,7 +129,8 @@ class CustomWatcher private constructor() {
         @JvmStatic
         fun isWatchingEnabled(): Boolean {
             val data = App.config.data
-            return data.compactPlusEnabled ||
+            return (data.discordShowNullstrapActivity && PrefsManager.isSdkMode() && PrefsManager.isSdkInstalled()) ||
+                    data.compactPlusEnabled ||
                     data.showGameActivity ||
                     data.afkAutoRejoinEnabled ||
                     data.playtimeTrackingEnabled ||

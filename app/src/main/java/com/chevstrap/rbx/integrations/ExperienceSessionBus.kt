@@ -23,6 +23,9 @@ object ExperienceSessionBus {
     }
 
     private val listeners = CopyOnWriteArrayList<Listener>()
+    @Volatile private var activeSession = false
+
+    fun hasActiveSession(): Boolean = activeSession
 
     fun addListener(listener: Listener) {
         listeners.addIfAbsent(listener)
@@ -33,10 +36,12 @@ object ExperienceSessionBus {
     }
 
     fun sessionStarted(data: ActivityData) {
+        activeSession = true
         listeners.forEach { runCatching { it.onSessionStarted(data) } }
     }
 
     fun sessionEnded(data: ActivityData, reason: EndReason) {
+        activeSession = false
         listeners.forEach { runCatching { it.onSessionEnded(data, reason) } }
     }
 }

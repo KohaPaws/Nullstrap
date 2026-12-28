@@ -5,19 +5,18 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class PresenceSelectionTest {
-    @Test fun focusedPresenceTakesPriorityAndRestoresLatestGame() {
+    @Test fun gamePresenceTakesPriorityAndRestoresIdle() {
         val selection = PresenceSelection()
         assertNull(selection.current())
+        selection.idle = "idle"
+        assertEquals("idle", selection.current())
         selection.game = "game one"
         assertEquals("game one", selection.current())
-        selection.focused = "Launcher"
-        assertEquals("Launcher", selection.current())
         selection.game = "game two"
-        selection.focused = "Integrations"
-        assertEquals("Integrations", selection.current())
-        selection.focused = null
         assertEquals("game two", selection.current())
         selection.game = null
+        assertEquals("idle", selection.current())
+        selection.idle = null
         assertNull(selection.current())
     }
 }

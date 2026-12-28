@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import chevstrap.preference.PrefsManager
+import com.chevstrap.rbx.App
 import com.chevstrap.rbx.integrations.DiscordSdkDownload
 import com.chevstrap.rbx.integrations.DiscordSocialPresence
 import com.chevstrap.rbx.ui.components.FluentTheme
@@ -81,6 +82,9 @@ class DiscordSdkFragment : Fragment() {
                         if (error == null) {
                             DiscordAccount.resetCachedState()
                             render(DiscordSdkDownload.state)
+                            if (App.config.data.discordShowNullstrapActivity && PrefsManager.isSdkMode()) {
+                                com.chevstrap.rbx.WatcherService.start(ctx.applicationContext)
+                            }
                             if (PrefsManager.isSdkMode() && !DiscordSocialPresence.initialize(requireActivity())) {
                                 showDialog("SDK could not start", "The SDK was downloaded but could not be loaded. See the Discord error for details.", "OK")
                             }

@@ -1,8 +1,8 @@
 package com.chevstrap.rbx.integrations
 
-/** Keeps game updates available while a focused Nullstrap page takes priority. */
+/** A detected game always takes priority over the optional idle activity. */
 internal class PresenceSelection {
     var game: String? = null
-    var focused: String? = null
-    fun current(): String? = focused ?: game
+    var idle: String? = null
+    fun current(): String? = game ?: idle
 }

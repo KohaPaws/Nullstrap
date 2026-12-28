@@ -190,14 +190,16 @@ object DiscordSocialPresence {
 
     fun update(json: String) = main.post {
         presence.game = json
-        if (presence.focused == null) publish(json)
+        publish(json)
     }
 
-    fun setFocusedPresence(json: String?) = main.post {
-        if (presence.focused == json) return@post
-        presence.focused = json
-        val selected = presence.current()
-        if (selected == null) clearPublished() else publish(selected)
+    fun setIdlePresence(json: String?) = main.post {
+        if (presence.idle == json) return@post
+        presence.idle = json
+        if (presence.game == null) {
+            val selected = presence.current()
+            if (selected == null) clearPublished() else publish(selected)
+        }
     }
 
     private fun publish(json: String) {
@@ -250,7 +252,8 @@ object DiscordSocialPresence {
 
     fun clear() = main.post {
         presence.game = null
-        if (presence.focused == null) clearPublished()
+        val selected = presence.current()
+        if (selected == null) clearPublished() else publish(selected)
     }
 
     private fun clearPublished() {
