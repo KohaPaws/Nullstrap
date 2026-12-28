@@ -3,6 +3,7 @@
 #include <jni.h>
 #include <memory>
 #include <cstdint>
+#include <optional>
 #include <queue>
 #include <string>
 #include <utility>
@@ -183,8 +184,12 @@ Java_com_chevstrap_rbx_integrations_DiscordSocialPresence_nativeUpdate(
     discordpp::Activity activity;
     activity.SetType(discordpp::ActivityTypes::Playing);
     activity.SetName(text(env, values, 0));
-    activity.SetDetails(text(env, values, 1));
-    activity.SetState(text(env, values, 2));
+    auto details = text(env, values, 1);
+    auto state = text(env, values, 2);
+    if (!details.empty()) activity.SetDetails(details);
+    else activity.SetDetails(std::nullopt);
+    if (!state.empty()) activity.SetState(state);
+    else activity.SetState(std::nullopt);
     discordpp::ActivityAssets assets;
     auto largeImage = text(env, values, 3);
     auto largeText = hoverText(env, values, 4);
