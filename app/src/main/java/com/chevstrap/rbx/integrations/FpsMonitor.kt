@@ -18,6 +18,7 @@ object FpsMonitor {
     private const val MAX_SAMPLES = 61
     private const val MAX_LAYERS = 12
     private const val LAST_FPS_TTL_MS = 5_000L
+    private const val SESSION_LOSS_GRACE_MS = 12_000L
     private const val NANOS_PER_SECOND = 1_000_000_000.0
 
     private val lock = Any()
@@ -36,6 +37,7 @@ object FpsMonitor {
     private var sampleCpuNanos = 0L
     private var measurementStartedAt = 0L
     private var measurementStoppedAt = 0L
+    private var noGameSince = 0L
 
     private fun sampleRunnableFor(runGeneration: Long): Runnable = object : Runnable {
         override fun run() {
@@ -79,6 +81,7 @@ object FpsMonitor {
             sampleCpuNanos = 0L
             measurementStartedAt = System.currentTimeMillis()
             measurementStoppedAt = 0L
+            noGameSince = 0L
 
             val thread = HandlerThread("chevstrap-fps-monitor")
             thread.start()
@@ -109,6 +112,7 @@ object FpsMonitor {
             lastFpsAt = 0L
             cachedLayer = null
             cachedLayerPackage = null
+            noGameSince = 0L
             FpsOverlay.dismiss()
         }
     }
@@ -140,30 +144,47 @@ object FpsMonitor {
             return
         }
 
+        val now = System.currentTimeMillis()
+        val details = PerformanceHudRules.formatDetails(readBatteryPercent(context), ExperienceSessionBus.activeSessionElapsedMillis())
         val rootAvailable = config.useRootAccess && runCatching { RootShell.isRootGranted() }.getOrDefault(false)
+        val sessionActiveBeforeProcessCheck = ExperienceSessionBus.hasActiveSession()
+        val graceExpired = synchronized(lock) { noGameSince > 0L && now - noGameSince >= SESSION_LOSS_GRACE_MS }
+        if (!graceExpired && (rootAvailable || sessionActiveBeforeProcessCheck)) FpsOverlay.show(context, null, details, config.fpsOverlayPosition)
         val packageName = if (rootAvailable) activeRobloxPackage() else null
         val sessionActive = ExperienceSessionBus.hasActiveSession()
-        if (packageName == null && !sessionActive) {
+        val gameDetected = packageName != null || sessionActive
+        val shouldDismiss = synchronized(lock) {
+            if (!running || generation != runGeneration) return
+            if (gameDetected) {
+                noGameSince = 0L
+                false
+            } else {
+                if (noGameSince == 0L) noGameSince = now
+                now - noGameSince >= SESSION_LOSS_GRACE_MS
+            }
+        }
+        if (shouldDismiss) {
             dismissIfCurrent(runGeneration)
             return
         }
+        if (!gameDetected) return
 
-        val fps = packageName?.let { runCatching { readFps(it) }.getOrNull() }
-        val now = System.currentTimeMillis()
+        val initialFps = synchronized(lock) {
+            if (packageName != null) lastFps?.takeIf { now - lastFpsAt < LAST_FPS_TTL_MS } else null
+        }
+        // Draw battery/session information before the privileged FPS query completes.
+        FpsOverlay.show(context, initialFps, details, config.fpsOverlayPosition)
+        if (packageName == null) return
+
+        val fps = runCatching { readFps(packageName) }.getOrNull()
         val displayFps = synchronized(lock) {
             if (!running || generation != runGeneration) return
-            if (packageName == null) {
-                lastFps = null
-                lastFpsAt = 0L
-                return@synchronized null
-            }
             if (fps != null) {
                 lastFps = fps
                 lastFpsAt = now
             }
             fps ?: lastFps?.takeIf { now - lastFpsAt < LAST_FPS_TTL_MS }
         }
-        val details = PerformanceHudRules.formatDetails(readBatteryPercent(context), ExperienceSessionBus.activeSessionElapsedMillis())
 
         synchronized(lock) {
             if (running && generation == runGeneration && App.config.data.fpsOverlayEnabled) {
@@ -180,13 +201,14 @@ object FpsMonitor {
     }
 
     private fun activeRobloxPackage(): String? {
-        for (packageName in CommonAppData.KNOWN_ROBLOX_PACKAGES) {
-            if (RootShell.isProcessRunning(packageName)) {
-                return packageName
+        val processes = runCatching { RootShell.execAsRoot("ps -A", 3_000L) }.getOrNull() ?: return null
+        if (processes.exitCode != 0 || processes.stdout.isBlank()) return null
+        val runningLines = processes.stdout.lineSequence().filter { it.isNotBlank() }.toList()
+        return CommonAppData.KNOWN_ROBLOX_PACKAGES.firstOrNull { packageName ->
+            runningLines.any { line ->
+                line.split(Regex("\\s+")).any { process -> process == packageName || process.startsWith("$packageName:") }
             }
         }
-
-        return null
     }
 
     private fun readFps(packageName: String): String? {

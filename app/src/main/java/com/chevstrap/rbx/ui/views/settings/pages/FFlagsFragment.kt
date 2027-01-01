@@ -129,6 +129,14 @@ class FFlagsFragment : Fragment() {
         rows.action(str(R.string.profile_share_code_title), str(R.string.profile_share_code_description), R.drawable.lucide_flag, MethodAction { shareActiveProfileCode() }, true)
         rows.action(str(R.string.profile_share_qr_title), str(R.string.profile_share_qr_description), R.drawable.lucide_flag, MethodAction { showActiveProfileQr() }, true)
         rows.action(str(R.string.profile_import_clipboard_title), str(R.string.profile_import_clipboard_description), R.drawable.lucide_flag, MethodAction { importProfileCodeFromClipboard() }, true)
+        rows.action(str(R.string.menu_fflags_tweaks_apply_title), str(R.string.menu_fflags_tweaks_apply_description), R.drawable.lucide_play, MethodAction { requirePrivilege { applyTweaks() } }, true)
+        rows.action(str(R.string.fflag_undo_title), str(R.string.fflag_undo_description), R.drawable.lucide_flag, MethodAction { requirePrivilege { undoLastApply() } }, true)
+        rows.action(str(R.string.fflag_safe_title), str(R.string.fflag_safe_description), R.drawable.lucide_flag, MethodAction { requirePrivilege { confirmSafeLaunch() } }, true)
+        rows.action(str(R.string.menu_fflags_tweaks_view_title), str(R.string.menu_fflags_tweaks_view_description), R.drawable.lucide_activity, MethodAction { requirePrivilege { viewTweaks() } }, true)
+        rows.action(str(R.string.menu_fflags_tweaks_remove_title), str(R.string.menu_fflags_tweaks_remove_description), R.drawable.lucide_trash_2, MethodAction { requirePrivilege { confirmTweaksRemove() } }, true, LauncherSampleUi.DANGER)
+
+        rows.section(parent, str(R.string.menu_fflags_section_performance), str(R.string.menu_fflags_section_performance_description))
+        rows.toggle("tweaks_fps", str(R.string.menu_fflags_tweaks_fps_title), str(R.string.menu_fflags_tweaks_fps_description), MethodPair(viewModel, FFlagsViewModel::flagTweakFps), R.drawable.lucide_zap, onToggle = { refresh() })
 
         rows.section(parent, str(R.string.fflag_library_title), str(R.string.fflag_library_description), defaultCollapsed = true, stateKey = "fastflag_library")
         FastFlagCatalog.entries.groupBy { it.category }.forEach { (_, definitions) ->
@@ -159,24 +167,6 @@ class FFlagsFragment : Fragment() {
             }
         }
 
-        rows.section(
-            parent,
-            str(R.string.menu_fflags_section_tweaks),
-            getString(R.string.menu_fflags_tweaks_count, FlagTweaks.currentTweaks().selectedCount),
-            defaultCollapsed = FluentTheme.compactGuiEnabled,
-            stateKey = if (FluentTheme.compactGuiEnabled) "fflags_quick_tweaks_compact" else null
-        )
-        rows.toggle("tweaks_fps", str(R.string.menu_fflags_tweaks_fps_title), str(R.string.menu_fflags_tweaks_fps_description), MethodPair(viewModel, FFlagsViewModel::flagTweakFps), R.drawable.lucide_zap, onToggle = { refresh() })
-        rows.toggle("tweaks_fps_counter", str(R.string.menu_fflags_tweaks_fps_counter_title), str(R.string.menu_fflags_tweaks_fps_counter_description), MethodPair(viewModel, FFlagsViewModel::flagTweakFpsCounter), R.drawable.lucide_activity, onToggle = { refresh() })
-        rows.toggle("tweaks_sky", str(R.string.menu_fflags_tweaks_sky_title), str(R.string.menu_fflags_tweaks_sky_description), MethodPair(viewModel, FFlagsViewModel::flagTweakSky), R.drawable.lucide_palette, onToggle = { refresh() })
-        rows.toggle("tweaks_grass", str(R.string.menu_fflags_tweaks_grass_title), str(R.string.menu_fflags_tweaks_grass_description), MethodPair(viewModel, FFlagsViewModel::flagTweakGrass), R.drawable.lucide_activity, onToggle = { refresh() })
-        rows.toggle("tweaks_shadows", str(R.string.menu_fflags_tweaks_shadows_title), str(R.string.menu_fflags_tweaks_shadows_description), MethodPair(viewModel, FFlagsViewModel::flagTweakShadows), R.drawable.lucide_layers, onToggle = { refresh() })
-        rows.toggle("tweaks_textures", str(R.string.menu_fflags_tweaks_textures_title), str(R.string.menu_fflags_tweaks_textures_description), MethodPair(viewModel, FFlagsViewModel::flagTweakTextures), R.drawable.lucide_image, onToggle = { refresh() })
-        rows.action(str(R.string.menu_fflags_tweaks_apply_title), str(R.string.menu_fflags_tweaks_apply_description), R.drawable.lucide_play, MethodAction { requirePrivilege { applyTweaks() } }, true)
-        rows.action(str(R.string.fflag_undo_title), str(R.string.fflag_undo_description), R.drawable.lucide_flag, MethodAction { requirePrivilege { undoLastApply() } }, true)
-        rows.action(str(R.string.fflag_safe_title), str(R.string.fflag_safe_description), R.drawable.lucide_flag, MethodAction { requirePrivilege { confirmSafeLaunch() } }, true)
-        rows.action(str(R.string.menu_fflags_tweaks_view_title), str(R.string.menu_fflags_tweaks_view_description), R.drawable.lucide_activity, MethodAction { requirePrivilege { viewTweaks() } }, true)
-        rows.action(str(R.string.menu_fflags_tweaks_remove_title), str(R.string.menu_fflags_tweaks_remove_description), R.drawable.lucide_trash_2, MethodAction { requirePrivilege { confirmTweaksRemove() } }, true, LauncherSampleUi.DANGER)
         rows.section(parent, str(R.string.fflag_section_applied))
         rows.row(title = "On-device flags file", subtitle = "Red flags are missing from the PC settings reference and may not apply. Android compatibility is not verified.", icon = R.drawable.lucide_info)
         val code = TextView(ctx).apply {

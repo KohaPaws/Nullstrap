@@ -3,15 +3,18 @@ package com.chevstrap.rbx.integrations
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import com.chevstrap.rbx.SettingsActivity
@@ -22,7 +25,25 @@ class QuickAccessOverlayService : Service() {
     private var root: LinearLayout? = null
     private var params: WindowManager.LayoutParams? = null
     private var panel: LinearLayout? = null
+    private var sessionPanel: LinearLayout? = null
+    private var sessionLabel: TextView? = null
+    private var stopwatchLabel: TextView? = null
+    private var stopwatchStart = 0L
+    private var stopwatchElapsed = 0L
+    private var stopwatchRunning = false
     private var expanded = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val sessionRefresh = object : Runnable {
+        override fun run() {
+            sessionLabel?.text = if (SessionToolsStore.isSessionActive(this@QuickAccessOverlayService)) {
+                val elapsed = (System.currentTimeMillis() - SessionToolsStore.sessionStartedAt(this@QuickAccessOverlayService)).coerceAtLeast(0L)
+                getString(com.chevstrap.rbx.R.string.session_current, formatDuration(elapsed))
+            } else getString(com.chevstrap.rbx.R.string.session_not_active)
+            val elapsed = stopwatchElapsed + if (stopwatchRunning) SystemClock.elapsedRealtime() - stopwatchStart else 0L
+            stopwatchLabel?.text = getString(com.chevstrap.rbx.R.string.session_stopwatch, formatDuration(elapsed))
+            if (sessionPanel?.visibility == View.VISIBLE) handler.postDelayed(this, 1000L)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -37,9 +58,11 @@ class QuickAccessOverlayService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         root?.let { runCatching { windowManager?.removeView(it) } }
         root = null
         panel = null
+        sessionPanel = null
         super.onDestroy()
     }
 
@@ -49,12 +72,12 @@ class QuickAccessOverlayService : Service() {
         windowManager = wm
         val density = resources.displayMetrics.density
         val prefs = getSharedPreferences("quick_access_overlay", Context.MODE_PRIVATE)
-        val bubble = TextView(this).apply {
-            text = "N"
-            textSize = 18f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
+        val bubble = ImageView(this).apply {
+            setImageResource(com.chevstrap.rbx.R.mipmap.ic_launcher)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setPadding((5 * density).toInt(), (5 * density).toInt(), (5 * density).toInt(), (5 * density).toInt())
             background = rounded(0xFF4F46E5.toInt(), 28f * density)
+            clipToOutline = true
             elevation = 8f * density
         }
         val toolPanel = LinearLayout(this).apply {
@@ -64,12 +87,29 @@ class QuickAccessOverlayService : Service() {
             background = rounded(FluentTheme.SURFACE.toColorInt(), 18f * density)
         }
         addTool(toolPanel, getString(com.chevstrap.rbx.R.string.quick_access_open)) { launch(SettingsActivity::class.java) }
-        addTool(toolPanel, getString(com.chevstrap.rbx.R.string.quick_access_session_tools)) { launch(com.chevstrap.rbx.ui.views.settings.pages.SessionToolsActivity::class.java) }
+        addTool(toolPanel, getString(com.chevstrap.rbx.R.string.quick_access_session_tools)) { showSessionPopup() }
+        val tools = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPadding((10 * density).toInt(), (8 * density).toInt(), (10 * density).toInt(), (8 * density).toInt())
+            background = rounded(FluentTheme.SURFACE.toColorInt(), 18f * density)
+        }
+        addTool(tools, getString(com.chevstrap.rbx.R.string.session_back_to_shortcuts)) { showShortcutPanel() }
+        sessionLabel = TextView(this).apply { setTextColor(FluentTheme.TEXT.toColorInt()); textSize = 12f; setPadding((8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt()) }
+        stopwatchLabel = TextView(this).apply { setTextColor(FluentTheme.TEXT.toColorInt()); textSize = 12f; setPadding((8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt()) }
+        tools.addView(sessionLabel)
+        tools.addView(stopwatchLabel)
+        addTool(tools, getString(com.chevstrap.rbx.R.string.session_start_stop)) { toggleStopwatch() }
+        addTool(tools, getString(com.chevstrap.rbx.R.string.session_capture_screenshot)) { ScreenshotCaptureService.captureScreenshot(this) }
+        addTool(tools, getString(com.chevstrap.rbx.R.string.session_open_full_tools)) { launch(com.chevstrap.rbx.ui.views.settings.pages.SessionToolsActivity::class.java) }
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.END
             addView(bubble, LinearLayout.LayoutParams((52 * density).toInt(), (52 * density).toInt()))
             addView(toolPanel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = (6 * density).toInt()
+            })
+            addView(tools, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = (6 * density).toInt()
             })
         }
@@ -111,7 +151,11 @@ class QuickAccessOverlayService : Service() {
                     prefs.edit().putInt("x", layout.x).putInt("y", layout.y).apply()
                     if (!dragged) {
                         expanded = !expanded
-                        toolPanel.visibility = if (expanded) View.VISIBLE else View.GONE
+                        if (!expanded) {
+                            toolPanel.visibility = View.GONE
+                            tools.visibility = View.GONE
+                            handler.removeCallbacks(sessionRefresh)
+                        } else toolPanel.visibility = View.VISIBLE
                         runCatching { wm.updateViewLayout(container, layout) }
                     }
                     true
@@ -123,6 +167,7 @@ class QuickAccessOverlayService : Service() {
             wm.addView(container, layout)
             root = container
             panel = toolPanel
+            sessionPanel = tools
             params = layout
         } catch (_: Exception) { stopSelf() }
     }
@@ -144,6 +189,40 @@ class QuickAccessOverlayService : Service() {
 
     private fun launch(target: Class<*>) {
         runCatching { startActivity(Intent(this, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    private fun showSessionPopup() {
+        panel?.visibility = View.GONE
+        sessionPanel?.visibility = View.VISIBLE
+        sessionRefresh.run()
+        params?.let { layout -> root?.let { view -> runCatching { windowManager?.updateViewLayout(view, layout) } } }
+    }
+
+    private fun showShortcutPanel() {
+        sessionPanel?.visibility = View.GONE
+        panel?.visibility = View.VISIBLE
+        handler.removeCallbacks(sessionRefresh)
+        params?.let { layout -> root?.let { view -> runCatching { windowManager?.updateViewLayout(view, layout) } } }
+    }
+
+    private fun toggleStopwatch() {
+        if (stopwatchRunning) {
+            stopwatchElapsed += SystemClock.elapsedRealtime() - stopwatchStart
+            stopwatchRunning = false
+        } else {
+            stopwatchStart = SystemClock.elapsedRealtime()
+            stopwatchRunning = true
+        }
+        sessionRefresh.run()
+    }
+
+    private fun formatDuration(milliseconds: Long): String {
+        val seconds = milliseconds.coerceAtLeast(0L) / 1000L
+        val hours = seconds / 3600L
+        val minutes = (seconds / 60L) % 60L
+        val remaining = seconds % 60L
+        return if (hours > 0L) String.format("%d:%02d:%02d", hours, minutes, remaining)
+        else String.format("%d:%02d", seconds / 60L, remaining)
     }
 
     private fun rounded(color: Int, radius: Float) = GradientDrawable().apply {

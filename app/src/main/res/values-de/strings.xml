@@ -7,8 +7,8 @@
     <string name="menu_fflags_empty_description">Verwende FastFlag hinzufügen.</string>
     <string name="menu_fflags_name_hint">Flag-Name</string>
     <string name="menu_fflags_value_hint">Wert</string>
-    <string name="menu_fflags_section_tweaks">Schnelle Anpassungen</string>
-    <string name="menu_fflags_tweaks_count">%1$d von 6 ausgewählt</string>
+    <string name="menu_fflags_section_performance">Leistung</string>
+    <string name="menu_fflags_section_performance_description">Startprofile verwenden standardmäßig 244 FPS. Deaktiviere den FPS-Zielschalter, um ihn auszuschalten.</string>
     <string name="menu_fflags_privilege_title">Privilegierter Zugriff</string>
     <string name="menu_fflags_privilege_description">Natives Root wird bevorzugt; Shizuku dient als Ausweichlösung.</string>
     <string name="menu_fflags_privilege_checking">Wird geprüft…</string>
@@ -17,16 +17,6 @@
     <string name="menu_fflags_privilege_unavailable">Nicht verfügbar</string>
     <string name="menu_fflags_tweaks_fps_title">FPS-Ziel</string>
     <string name="menu_fflags_tweaks_fps_description">Verwendet das FPS-Ziel des Startprofils mit bestmöglichen Frame-Pacing-Anpassungen. Roblox oder das Gerät kann es ignorieren.</string>
-    <string name="menu_fflags_tweaks_fps_counter_title">FPS-Zähler</string>
-    <string name="menu_fflags_tweaks_fps_counter_description">Debug-FPS-Zähler anzeigen.</string>
-    <string name="menu_fflags_tweaks_sky_title">Grauer Himmel</string>
-    <string name="menu_fflags_tweaks_sky_description">Den Himmel einfarbig grau rendern.</string>
-    <string name="menu_fflags_tweaks_grass_title">Gras entfernen</string>
-    <string name="menu_fflags_tweaks_grass_description">Minimale und maximale Grasdistanz auf null setzen.</string>
-    <string name="menu_fflags_tweaks_shadows_title">Schatten deaktivieren</string>
-    <string name="menu_fflags_tweaks_shadows_description">Voxelisierung pausieren, um Schatten bestmöglich zu entfernen.</string>
-    <string name="menu_fflags_tweaks_textures_title">Niedrige Texturen</string>
-    <string name="menu_fflags_tweaks_textures_description">Texturqualität auf die niedrigste Stufe setzen.</string>
     <string name="menu_fflags_tweaks_apply_title">Flags anwenden</string>
     <string name="menu_fflags_tweaks_apply_description">ClientAppSettings.json schreiben, FPS-Eigenschaft setzen und Roblox zwangsweise beenden.</string>
     <string name="menu_fflags_tweaks_view_title">Angewendete Flags anzeigen</string>
@@ -137,6 +127,8 @@
     <string name="session_countdown_notification_body">Dein Nullstrap-Countdown ist beendet.</string>
     <string name="session_android10_required">Android 10 oder neuer ist erforderlich.</string>
     <string name="session_media_unavailable">Keine aktive Mediensitzung hat den Befehl angenommen</string>
+    <string name="session_back_to_shortcuts">Zurück zu den Kurzbefehlen</string>
+    <string name="session_open_full_tools">Weitere Sitzungstools</string>
     <string name="screenshot_accessibility_service_label">Nullstrap-Bildschirmaufnahme</string>
     <string name="screenshot_accessibility_service_description">Erstellt auf Anfrage des Nutzers ein Bildschirmfoto.</string>
     <string name="server_browser_title">Öffentliche Server · %1$s</string>

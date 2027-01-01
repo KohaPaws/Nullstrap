@@ -9,7 +9,6 @@ import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -27,6 +26,8 @@ import com.chevstrap.rbx.integrations.ScreenshotCaptureService
 import com.chevstrap.rbx.integrations.SessionToolsStore
 import com.chevstrap.rbx.ui.components.FluentTheme
 import com.chevstrap.rbx.ui.views.customDialogs.FluentDialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import com.chevstrap.rbx.utility.SessionCountdownWorker
 import com.chevstrap.rbx.utility.SessionReminderWorker
 import java.util.concurrent.TimeUnit
@@ -56,9 +57,21 @@ class SessionToolsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = getString(com.chevstrap.rbx.R.string.session_tools_title)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(24)); setBackgroundColor(FluentTheme.SURFACE.toColorInt()) }
-        val scroll = ScrollView(this).apply { addView(root) }
+        window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(12), dp(18), dp(18))
+            background = LauncherSampleUi.rounded(this@SessionToolsActivity, FluentTheme.SURFACE, 24f, FluentTheme.BORDER_STRONG)
+            clipToOutline = true
+        }
+        val scroll = ScrollView(this).apply { isFillViewport = false; addView(root) }
         setContentView(scroll)
+        window?.setLayout((resources.displayMetrics.widthPixels - dp(28)).coerceAtLeast(dp(280)), ViewGroup.LayoutParams.WRAP_CONTENT)
+        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        header.addView(label(getString(com.chevstrap.rbx.R.string.session_tools_title)), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        header.addView(button(getString(com.chevstrap.rbx.R.string.session_close)) { finish() })
+        root.addView(header)
         sessionLabel = label(getString(com.chevstrap.rbx.R.string.session_current_checking))
         root.addView(sessionLabel)
         stopwatchLabel = label(getString(com.chevstrap.rbx.R.string.session_stopwatch, "0:00"))
@@ -82,6 +95,8 @@ class SessionToolsActivity : AppCompatActivity() {
             maxLines = 7
             setTextColor(FluentTheme.TEXT.toColorInt())
             setHintTextColor(FluentTheme.SUBTLE.toColorInt())
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = LauncherSampleUi.rounded(this@SessionToolsActivity, FluentTheme.SURFACE_2, 12f, FluentTheme.BORDER_STRONG)
         }
         root.addView(noteInput, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(button(getString(com.chevstrap.rbx.R.string.session_save_note)) {
@@ -90,7 +105,6 @@ class SessionToolsActivity : AppCompatActivity() {
         })
         root.addView(button(getString(com.chevstrap.rbx.R.string.session_capture_screenshot)) { ScreenshotCaptureService.captureScreenshot(this) })
         root.addView(button(getString(com.chevstrap.rbx.R.string.session_media_toggle)) { toggleMedia() })
-        root.addView(button(getString(com.chevstrap.rbx.R.string.session_close)) { finish() })
     }
 
     override fun onResume() { super.onResume(); handler.removeCallbacks(refresh); handler.post(refresh) }
@@ -170,8 +184,8 @@ class SessionToolsActivity : AppCompatActivity() {
         setPadding(0, dp(10), 0, dp(10))
     }
 
-    private fun button(textValue: String, action: () -> Unit) = Button(this).apply { text = textValue; setOnClickListener { action() } }
-    private fun row(parent: LinearLayout, buttons: List<Button>) {
+    private fun button(textValue: String, action: () -> Unit) = LauncherSampleUi.smallButton(this, textValue, action)
+    private fun row(parent: LinearLayout, buttons: List<TextView>) {
         parent.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             buttons.forEach { addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) }) }

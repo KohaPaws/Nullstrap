@@ -735,6 +735,9 @@ object LauncherSampleUi {
                 }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = px(context, 8f)
                 })
+                addView(launchProfileButton(context), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(context, 44f)).apply {
+                    topMargin = px(context, 8f)
+                })
                 addView(launchButtons(context, title, onClick),
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                         topMargin = px(context, 12f)
@@ -787,41 +790,38 @@ object LauncherSampleUi {
         top.addView(copy, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         hero.addView(top)
 
+        hero.addView(launchProfileButton(context), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(context, 44f)).apply {
+            topMargin = px(context, 8f)
+        })
         hero.addView(launchButtons(context, title, onClick), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(context, FluentTheme.density(10f, 14f)) })
         return hero
     }
 
-    private fun launchButtons(context: Context, title: String, onClick: () -> Unit): View {
-        return LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            val actions = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            val mainButton = accentButton(context, title, R.drawable.lucide_play, onClick).apply { maxLines = 2 }
-            if (App.config.data.compactPlusEnabled) {
-                actions.addView(mainButton, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                actions.addView(smallButton(context, "Private server") { PrivateServerUi.showJoinPrompt(context) }.apply {
-                    maxLines = 2
-                    minimumHeight = px(context, 48f)
-                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = px(context, 8f)
-                })
-            } else {
-                actions.addView(mainButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            }
-            addView(actions)
+    private fun launchProfileButton(context: Context): TextView {
+        val selected = PerformanceLaunchProfiles.mode(App.config.data.performanceMode)
+        val button = smallButton(context, "Launch profile · ${selected.name}") { }
+        button.setOnClickListener { showLaunchProfiles(context, button) }
+        return button.apply {
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+    }
 
-            val selected = PerformanceLaunchProfiles.mode(App.config.data.performanceMode)
-            val profileButton = smallButton(context, "Launch profile · ${selected.name}") { }
-            profileButton.setOnClickListener { showLaunchProfiles(context, profileButton) }
-            addView(profileButton.apply {
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(context, 44f)).apply {
-                    topMargin = px(context, 8f)
-                }
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-            })
+    private fun launchButtons(context: Context, title: String, onClick: () -> Unit): View {
+        val mainButton = accentButton(context, title, R.drawable.lucide_play, onClick).apply { maxLines = 2 }
+        if (!App.config.data.compactPlusEnabled) {
+            return mainButton.apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }
+        }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(mainButton, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(smallButton(context, "Private server") { PrivateServerUi.showJoinPrompt(context) }.apply {
+                maxLines = 2
+                minimumHeight = px(context, 48f)
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(context, 8f) })
         }
     }
 

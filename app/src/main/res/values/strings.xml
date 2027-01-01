@@ -81,6 +81,8 @@
     <string name="session_countdown_notification_body">Your Nullstrap countdown has finished.</string>
     <string name="session_android10_required">Android 10 or newer is required.</string>
     <string name="session_media_unavailable">No active media session accepted the command</string>
+    <string name="session_back_to_shortcuts">Back to shortcuts</string>
+    <string name="session_open_full_tools">More session tools</string>
     <string name="server_browser_title">Public servers · %1$s</string>
     <string name="server_browser_loading">Loading public servers…</string>
     <string name="server_browser_ping">%1$d ms</string>
@@ -426,8 +428,8 @@
     <string name="menu_fflags_empty_description">Use Add fast flag.</string>
     <string name="menu_fflags_name_hint">Flag name</string>
     <string name="menu_fflags_value_hint">Value</string>
-    <string name="menu_fflags_section_tweaks">Quick tweaks</string>
-    <string name="menu_fflags_tweaks_count">%1$d of 6 selected</string>
+    <string name="menu_fflags_section_performance">Performance</string>
+    <string name="menu_fflags_section_performance_description">Launch profiles use a 244 FPS target by default. You can opt out with the FPS target switch.</string>
     <string name="menu_fflags_privilege_title">Privileged access</string>
     <string name="menu_fflags_privilege_description">Native root is preferred; Shizuku is used as a fallback.</string>
     <string name="menu_fflags_privilege_checking">Checking…</string>
@@ -436,16 +438,6 @@
     <string name="menu_fflags_privilege_unavailable">Not available</string>
     <string name="menu_fflags_tweaks_fps_title">FPS target</string>
     <string name="menu_fflags_tweaks_fps_description">Uses the selected launch profile FPS target with best-effort frame pacing. Roblox or the device may ignore the target.</string>
-    <string name="menu_fflags_tweaks_fps_counter_title">FPS counter</string>
-    <string name="menu_fflags_tweaks_fps_counter_description">Show the debug FPS overlay.</string>
-    <string name="menu_fflags_tweaks_sky_title">Gray sky</string>
-    <string name="menu_fflags_tweaks_sky_description">Render the sky in flat gray.</string>
-    <string name="menu_fflags_tweaks_grass_title">Remove grass</string>
-    <string name="menu_fflags_tweaks_grass_description">Set minimum and maximum grass distance to zero.</string>
-    <string name="menu_fflags_tweaks_shadows_title">Disable shadows</string>
-    <string name="menu_fflags_tweaks_shadows_description">Pause the voxelizer for best-effort shadow removal.</string>
-    <string name="menu_fflags_tweaks_textures_title">Low textures</string>
-    <string name="menu_fflags_tweaks_textures_description">Override texture quality to the lowest level.</string>
     <string name="menu_fflags_tweaks_apply_title">Apply flags</string>
     <string name="menu_fflags_tweaks_apply_description">Write ClientAppSettings.json, set the FPS property and force-stop Roblox.</string>
     <string name="menu_fflags_tweaks_view_title">View applied flags</string>
