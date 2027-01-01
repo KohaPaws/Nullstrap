@@ -23,6 +23,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.chevstrap.rbx.App
+import com.chevstrap.rbx.integrations.MacroAccessibilityService
 import com.chevstrap.rbx.integrations.SessionToolsStore
 import com.chevstrap.rbx.ui.components.FluentTheme
 import com.chevstrap.rbx.ui.views.customDialogs.FluentDialog
@@ -55,7 +56,7 @@ class SessionToolsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = getString(com.chevstrap.rbx.R.string.session_tools_title)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(24)); setBackgroundColor(FluentTheme.BACKGROUND.toColorInt()) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(24)); setBackgroundColor(FluentTheme.SURFACE.toColorInt()) }
         val scroll = ScrollView(this).apply { addView(root) }
         setContentView(scroll)
         sessionLabel = label(getString(com.chevstrap.rbx.R.string.session_current_checking))

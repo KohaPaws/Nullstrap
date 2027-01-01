@@ -3,8 +3,14 @@ package com.chevstrap.rbx.models.persistable
 import kotlinx.serialization.Serializable
 
 @Serializable
+enum class MacroActionType {
+    TAP,
+    SWIPE,
+    DELAY
+}
 
 @Serializable
+data class MacroStep(
     var type: MacroActionType = MacroActionType.TAP,
     var x: Float = 0.5f,
     var y: Float = 0.5f,
@@ -14,6 +20,7 @@ import kotlinx.serialization.Serializable
 )
 
 @Serializable
+data class MacroDefinition(
     var id: String,
     var name: String,
     var steps: List<MacroStep> = emptyList(),

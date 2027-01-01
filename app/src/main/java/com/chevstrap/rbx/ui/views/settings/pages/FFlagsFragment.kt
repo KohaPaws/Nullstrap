@@ -657,7 +657,7 @@ class FFlagsFragment : Fragment() {
         val current = viewModel.tweakFlags[definition.name]
         val activity = requireActivity()
         FluentDialog.showList(activity, definition.name, definition.values.map { value ->
-            FluentDialog.Item(value, if (value == current) "Current value" else definition.description, selected = value == current) {
+            FluentDialog.Item(value, if (value == current) "Current value" else getString(definition.descriptionRes), selected = value == current) {
                 viewModel.setTweakFlag(definition.name, value)
                 val folders = App.config.data.fastFlagFolders.toMutableMap()
                 folders.putIfAbsent(definition.name, definition.category)

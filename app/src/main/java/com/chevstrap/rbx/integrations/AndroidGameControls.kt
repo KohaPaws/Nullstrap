@@ -16,6 +16,8 @@ object AndroidGameControls : ExperienceSessionBus.Listener {
     private const val PEAK_REFRESH = "peak_refresh"
     private const val MIN_REFRESH = "min_refresh"
     private const val DND = "dnd_filter"
+    private const val PEAK_REFRESH_SETTING = "peak_refresh_rate"
+    private const val MIN_REFRESH_SETTING = "min_refresh_rate"
     @Volatile private var wifiLock: WifiManager.WifiLock? = null
     @Volatile private var installed = false
 
@@ -50,8 +52,8 @@ object AndroidGameControls : ExperienceSessionBus.Listener {
                 .putBoolean(PENDING, true)
                 .putInt(BRIGHTNESS, brightness ?: -1)
                 .putInt(BRIGHTNESS_MODE, mode ?: Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC)
-                .putString(PEAK_REFRESH, Settings.System.getString(context.contentResolver, Settings.System.PEAK_REFRESH_RATE))
-                .putString(MIN_REFRESH, Settings.System.getString(context.contentResolver, Settings.System.MIN_REFRESH_RATE))
+                .putString(PEAK_REFRESH, Settings.System.getString(context.contentResolver, PEAK_REFRESH_SETTING))
+                .putString(MIN_REFRESH, Settings.System.getString(context.contentResolver, MIN_REFRESH_SETTING))
                 .putInt(DND, notificationManager.currentInterruptionFilter)
                 .apply()
         }
@@ -65,8 +67,8 @@ object AndroidGameControls : ExperienceSessionBus.Listener {
         val refresh = App.config.data.gameControlRefreshRateHz
         if (refresh > 0 && Settings.System.canWrite(context)) {
             runCatching {
-                Settings.System.putInt(context.contentResolver, Settings.System.PEAK_REFRESH_RATE, refresh)
-                Settings.System.putInt(context.contentResolver, Settings.System.MIN_REFRESH_RATE, refresh)
+                Settings.System.putInt(context.contentResolver, PEAK_REFRESH_SETTING, refresh)
+                Settings.System.putInt(context.contentResolver, MIN_REFRESH_SETTING, refresh)
             }
         } else if (refresh <= 0) restoreRefresh(context, prefs)
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -106,8 +108,8 @@ object AndroidGameControls : ExperienceSessionBus.Listener {
 
     private fun restoreRefresh(context: Context, prefs: android.content.SharedPreferences) {
         if (!Settings.System.canWrite(context)) return
-        runCatching { Settings.System.putString(context.contentResolver, Settings.System.PEAK_REFRESH_RATE, prefs.getString(PEAK_REFRESH, null)) }
-        runCatching { Settings.System.putString(context.contentResolver, Settings.System.MIN_REFRESH_RATE, prefs.getString(MIN_REFRESH, null)) }
+        runCatching { Settings.System.putString(context.contentResolver, PEAK_REFRESH_SETTING, prefs.getString(PEAK_REFRESH, null)) }
+        runCatching { Settings.System.putString(context.contentResolver, MIN_REFRESH_SETTING, prefs.getString(MIN_REFRESH, null)) }
     }
 
     private fun releaseWifi() {

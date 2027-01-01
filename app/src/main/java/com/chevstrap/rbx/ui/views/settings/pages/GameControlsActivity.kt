@@ -26,7 +26,7 @@ class GameControlsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = getString(com.chevstrap.rbx.R.string.game_controls_title)
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(20), dp(20), dp(24)); setBackgroundColor(FluentTheme.BACKGROUND.toColorInt()) }
+        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(20), dp(20), dp(24)); setBackgroundColor(FluentTheme.SURFACE.toColorInt()) }
         setContentView(android.widget.ScrollView(this).apply { addView(root) })
         render()
     }

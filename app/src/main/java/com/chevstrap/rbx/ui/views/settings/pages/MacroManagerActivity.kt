@@ -30,7 +30,7 @@ class MacroManagerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = getString(R.string.macro_manager_title)
-        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(24)); setBackgroundColor(FluentTheme.BACKGROUND.toColorInt()) }
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(24)); setBackgroundColor(FluentTheme.SURFACE.toColorInt()) }
         setContentView(ScrollView(this).apply { addView(content) })
         render()
     }

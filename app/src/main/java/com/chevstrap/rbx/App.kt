@@ -179,9 +179,10 @@ class App : Application() {
                 if (PerformanceLaunchProfiles.migrateLegacyDefault(config.data)) {
                     config.save()
                 }
-                com.chevstrap.rbx.utility.AppLanguageManager.apply(applicationContext, config.data.appLanguage)
-                GameProfileRuntime.restorePending(applicationContext)
-                if (config.data.quickAccessEnabled) com.chevstrap.rbx.integrations.QuickAccessOverlayService.start(applicationContext)
+                val context = appContext ?: throw IllegalStateException("Application context is unavailable")
+                com.chevstrap.rbx.utility.AppLanguageManager.apply(context, config.data.appLanguage)
+                GameProfileRuntime.restorePending(context)
+                if (config.data.quickAccessEnabled) com.chevstrap.rbx.integrations.QuickAccessOverlayService.start(context)
                 isAlreadyStartup = true
 
             } catch (e: Exception) {

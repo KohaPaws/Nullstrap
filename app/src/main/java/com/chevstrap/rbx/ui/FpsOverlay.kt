@@ -87,7 +87,7 @@ object FpsOverlay {
         view.addView(LauncherSampleUi.label(context, "FPS", 11f, FluentTheme.SUBTLE, true).apply { setPadding(dpToPx(context, 4), 0, 0, 0) })
         val detailView = LauncherSampleUi.label(context, "", 11f, FluentTheme.SUBTLE).apply {
             setPadding(dpToPx(context, 8), 0, 0, 0)
-            singleLine = true
+            isSingleLine = true
         }
         view.addView(detailView)
 
