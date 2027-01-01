@@ -27,20 +27,21 @@ object FpsOverlay {
 
     private var currentView: LinearLayout? = null
     private var currentValue: TextView? = null
+    private var currentDetails: TextView? = null
     private var currentIcon: ImageView? = null
     private var currentParams: WindowManager.LayoutParams? = null
     private var currentGravity: Int? = null
 
-    fun show(context: Context, text: String, position: String) {
+    fun show(context: Context, fps: String?, details: String?, position: String) {
         val appContext = context.applicationContext
-        mainHandler.post { showOnMain(appContext, text, position) }
+        mainHandler.post { showOnMain(appContext, fps, details, position) }
     }
 
     fun dismiss() {
         mainHandler.post { dismissOnMain() }
     }
 
-    private fun showOnMain(context: Context, text: String, position: String) {
+    private fun showOnMain(context: Context, fps: String?, details: String?, position: String) {
         if (!Settings.canDrawOverlays(context)) {
             dismissOnMain()
             return
@@ -53,7 +54,7 @@ object FpsOverlay {
         val existingParams = currentParams
 
         if (existingView != null && existingParams != null) {
-            render(text)
+            render(fps, details)
             if (currentGravity != windowGravity) {
                 existingParams.gravity = windowGravity
                 existingParams.x = margin
@@ -84,11 +85,17 @@ object FpsOverlay {
         }
         view.addView(value)
         view.addView(LauncherSampleUi.label(context, "FPS", 11f, FluentTheme.SUBTLE, true).apply { setPadding(dpToPx(context, 4), 0, 0, 0) })
+        val detailView = LauncherSampleUi.label(context, "", 11f, FluentTheme.SUBTLE).apply {
+            setPadding(dpToPx(context, 8), 0, 0, 0)
+            singleLine = true
+        }
+        view.addView(detailView)
 
         currentView = view
         currentValue = value
+        currentDetails = detailView
         currentIcon = icon
-        render(text)
+        render(fps, details)
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -108,6 +115,7 @@ object FpsOverlay {
             App.logger.writeLine("FpsOverlay::show", "Failed to add overlay view: ${e.message}")
             currentView = null
             currentValue = null
+            currentDetails = null
             currentIcon = null
             return
         }
@@ -116,8 +124,8 @@ object FpsOverlay {
         currentGravity = windowGravity
     }
 
-    private fun render(text: String) {
-        val fps = Regex("\\d+").find(text)?.value?.toIntOrNull()
+    private fun render(fpsText: String?, details: String?) {
+        val fps = fpsText?.toIntOrNull()
         val color = when {
             fps == null -> FluentTheme.SUBTLE
             fps >= 55 -> FluentTheme.SUCCESS
@@ -127,6 +135,8 @@ object FpsOverlay {
         currentValue?.text = fps?.toString() ?: "--"
         currentValue?.setTextColor(if (fps == null) FluentTheme.SUBTLE.toColorInt() else FluentTheme.TEXT.toColorInt())
         currentIcon?.imageTintList = ColorStateList.valueOf(color.toColorInt())
+        currentDetails?.text = details.orEmpty()
+        currentDetails?.visibility = if (details.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
     }
 
     private fun dismissOnMain() {
@@ -134,6 +144,7 @@ object FpsOverlay {
         val windowManager = getWindowManager(view.context) ?: return
         currentView = null
         currentValue = null
+        currentDetails = null
         currentIcon = null
         currentParams = null
         currentGravity = null

@@ -238,7 +238,10 @@ class GamesHistoryFragment : Fragment() {
 
         card.addView(LauncherSampleUi.accentButton(ctx, ResourceManagerEx.getStringOrEmpty(ctx, R.string.context_menu_game_history_rejoin), R.drawable.lucide_play) {
             try {
-                entry.rejoin(ctx)
+                GameProfileLauncher.launch(ctx, entry.placeId, entry.universeId, entry.name.ifBlank { "Place ${entry.placeId}" }) {
+                    entry.rejoin(ctx)
+                    true
+                }
             } catch (e: Exception) {
                 App.logger.writeException("GamesHistoryFragment::rejoin", e)
             }

@@ -15,4 +15,10 @@ class FastFlagImportTest {
             assertThrows(IllegalArgumentException::class.java) { FastFlagImport.parse(input) }
         }
     }
+
+    @Test fun rejectsDuplicateKeysBeforeJsonMapCollapsesThem() {
+        assertThrows(IllegalArgumentException::class.java) {
+            FastFlagImport.parse("""{"FFlagOne":true,"FFlagOne":false}""")
+        }
+    }
 }

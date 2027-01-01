@@ -14,6 +14,7 @@ import com.chevstrap.rbx.utility.RootShell
 import com.chevstrap.rbx.enums.ThemeRecreated
 import com.chevstrap.rbx.ui.viewModels.MethodAction
 import com.chevstrap.rbx.ui.viewModels.MethodPair
+import com.chevstrap.rbx.integrations.QuickAccessOverlayService
 import com.chevstrap.rbx.ui.viewModels.settings.pages.BehaviourViewModel
 import com.chevstrap.rbx.ui.viewModels.settings.pages.ChevstrapViewModel
 
@@ -85,7 +86,7 @@ object SettingsHome {
             "Applies saved FastFlags, region, and virtual space package. Changes apply to Roblox when relaunched.",
             parent,
             NullUiRows.options(
-                com.chevstrap.rbx.utility.profiles.ProfileStore.profiles()
+                com.chevstrap.rbx.utility.profiles.ProfileStore.organizedProfiles()
                     .map { it.id to it.name }
             ),
             MethodPair(chevstrap, ChevstrapViewModel::activeProfileId)
@@ -95,6 +96,48 @@ object SettingsHome {
             "Preview saved settings against the current configuration before switching.",
             parent,
             MethodAction { fragment.showProfileComparison() }
+        )
+        fragment.addButton(
+            "Organize profiles",
+            "Favorite profiles, group them into folders, or add notes.",
+            parent,
+            MethodAction { fragment.showProfileOrganization() }
+        )
+        fragment.addButton(
+            context.getString(R.string.settings_device_diagnostics_title),
+            context.getString(R.string.settings_device_diagnostics_description),
+            parent,
+            MethodAction { fragment.showDeviceDiagnostics() }
+        )
+        fragment.addButton(
+            context.getString(R.string.settings_game_controls_title),
+            context.getString(R.string.settings_game_controls_description),
+            parent,
+            MethodAction { fragment.startActivity(android.content.Intent(fragment.requireContext(), GameControlsActivity::class.java)) }
+        )
+        fragment.addButton(
+            context.getString(R.string.settings_language_title,
+                com.chevstrap.rbx.utility.AppLanguageManager.label(context, com.chevstrap.rbx.App.config.data.appLanguage)),
+            context.getString(R.string.settings_language_description),
+            parent,
+            MethodAction { fragment.showLanguagePicker() }
+        )
+        fragment.addToggle(
+            "quick_access_enabled",
+            context.getString(R.string.settings_quick_access_title),
+            context.getString(R.string.settings_quick_access_description),
+            parent,
+            MethodPair(chevstrap, ChevstrapViewModel::quickAccessEnabled),
+            icon = R.drawable.lucide_flag,
+            onToggle = { enabled ->
+                if (enabled && !android.provider.Settings.canDrawOverlays(context)) {
+                    chevstrap.quickAccessEnabled = false
+                    val intent = android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:${context.packageName}"))
+                    runCatching { fragment.startActivity(intent) }
+                } else if (enabled) QuickAccessOverlayService.start(context)
+                else QuickAccessOverlayService.stop(context)
+            }
         )
         fragment.addButton(
             "Capture current as profile",

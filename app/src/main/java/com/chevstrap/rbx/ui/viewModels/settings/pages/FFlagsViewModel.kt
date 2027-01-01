@@ -9,27 +9,27 @@ class FFlagsViewModel {
 
     var flagTweakFps: Boolean
         get() = App.config.data.flagTweakFps
-        set(value) { App.config.data.flagTweakFps = value }
+        set(value) { App.config.data.flagTweakFps = value; App.config.data.performanceMode = "custom" }
 
     var flagTweakFpsCounter: Boolean
         get() = App.config.data.flagTweakFpsCounter
-        set(value) { App.config.data.flagTweakFpsCounter = value }
+        set(value) { App.config.data.flagTweakFpsCounter = value; App.config.data.performanceMode = "custom" }
 
     var flagTweakSky: Boolean
         get() = App.config.data.flagTweakSky
-        set(value) { App.config.data.flagTweakSky = value }
+        set(value) { App.config.data.flagTweakSky = value; App.config.data.performanceMode = "custom" }
 
     var flagTweakGrass: Boolean
         get() = App.config.data.flagTweakGrass
-        set(value) { App.config.data.flagTweakGrass = value }
+        set(value) { App.config.data.flagTweakGrass = value; App.config.data.performanceMode = "custom" }
 
     var flagTweakShadows: Boolean
         get() = App.config.data.flagTweakShadows
-        set(value) { App.config.data.flagTweakShadows = value }
+        set(value) { App.config.data.flagTweakShadows = value; App.config.data.performanceMode = "custom" }
 
     var flagTweakTextures: Boolean
         get() = App.config.data.flagTweakTextures
-        set(value) { App.config.data.flagTweakTextures = value }
+        set(value) { App.config.data.flagTweakTextures = value; App.config.data.performanceMode = "custom" }
 
     var validateFastFlagAllowlist: Boolean
         get() = App.config.data.validateFastFlagAllowlist
@@ -57,7 +57,7 @@ class FFlagsViewModel {
 
     fun setTweakFlag(name: String, value: String, previousName: String? = null) {
         val key = name.trim()
-        if (key.isEmpty()) return
+        if (!com.chevstrap.rbx.utility.fflags.FastFlagValidator.isWellFormedName(key)) return
 
         val updated = LinkedHashMap(tweakFlags)
         if (previousName != null && previousName != key) updated.remove(previousName)

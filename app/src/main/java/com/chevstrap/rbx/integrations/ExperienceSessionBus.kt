@@ -1,5 +1,6 @@
 package com.chevstrap.rbx.integrations
 
+import android.os.SystemClock
 import com.chevstrap.rbx.models.entities.ActivityData
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -24,8 +25,16 @@ object ExperienceSessionBus {
 
     private val listeners = CopyOnWriteArrayList<Listener>()
     @Volatile private var activeSession = false
+    @Volatile private var activeSessionStartedAtElapsed = 0L
 
     fun hasActiveSession(): Boolean = activeSession
+
+    fun activeSessionElapsedMillis(nowElapsed: Long = SystemClock.elapsedRealtime()): Long? {
+        if (!activeSession) return null
+        val startedAt = activeSessionStartedAtElapsed
+        if (startedAt <= 0L) return null
+        return (nowElapsed - startedAt).coerceAtLeast(0L)
+    }
 
     fun addListener(listener: Listener) {
         listeners.addIfAbsent(listener)
@@ -36,12 +45,14 @@ object ExperienceSessionBus {
     }
 
     fun sessionStarted(data: ActivityData) {
+        activeSessionStartedAtElapsed = SystemClock.elapsedRealtime()
         activeSession = true
         listeners.forEach { runCatching { it.onSessionStarted(data) } }
     }
 
     fun sessionEnded(data: ActivityData, reason: EndReason) {
         activeSession = false
+        activeSessionStartedAtElapsed = 0L
         listeners.forEach { runCatching { it.onSessionEnded(data, reason) } }
     }
 }

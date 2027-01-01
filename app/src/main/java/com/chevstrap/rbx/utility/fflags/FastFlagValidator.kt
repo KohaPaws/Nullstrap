@@ -6,6 +6,8 @@ package com.chevstrap.rbx.utility.fflags
  */
 object FastFlagValidator {
 
+    fun isWellFormedName(name: String): Boolean = name.matches(Regex("[A-Za-z][A-Za-z0-9]*"))
+
     fun isAllowed(name: String, allowlist: Set<String>, validationEnabled: Boolean): Boolean {
         if (!validationEnabled) return true
         return allowlist.contains(name.trim())

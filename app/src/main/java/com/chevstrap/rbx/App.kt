@@ -13,6 +13,8 @@ import com.chevstrap.rbx.utility.HTTPFetcher
 import com.chevstrap.rbx.utility.SessionActionsNotifier
 import com.chevstrap.rbx.utility.ReleaseNotificationWorker
 import com.chevstrap.rbx.utility.UpdateCacheCleanup
+import com.chevstrap.rbx.utility.PerformanceLaunchProfiles
+import com.chevstrap.rbx.integrations.GameProfileRuntime
 import com.chevstrap.rbx.utility.playtime.PlaytimeRecorder
 import com.chevstrap.rbx.utility.profiles.ProfileStore
 import android.net.ConnectivityManager
@@ -39,12 +41,15 @@ class App : Application() {
         runCatching { com.chevstrap.rbx.utility.DiscordOAuth.resetSessionIfClientChanged() }
 
         PlaytimeRecorder.install()
+        com.chevstrap.rbx.integrations.SessionToolsStore.install(this)
+        com.chevstrap.rbx.integrations.AndroidGameControls.install(this)
         com.chevstrap.rbx.integrations.NullstrapIdlePresence.install(this)
         com.chevstrap.rbx.utility.PrivateServerStore.install()
         AfkRejoinManager.install()
         SessionActionsNotifier.install()
         ReleaseNotificationWorker.schedule(applicationContext)
         ProfileStore.ensureDefault()
+        com.chevstrap.rbx.utility.GameProfileAssignments.pruneMissingProfiles()
     }
 
     interface ReleaseCallback {
@@ -171,6 +176,12 @@ class App : Application() {
                 )
 
                 config.load(false)
+                if (PerformanceLaunchProfiles.migrateLegacyDefault(config.data)) {
+                    config.save()
+                }
+                com.chevstrap.rbx.utility.AppLanguageManager.apply(applicationContext, config.data.appLanguage)
+                GameProfileRuntime.restorePending(applicationContext)
+                if (config.data.quickAccessEnabled) com.chevstrap.rbx.integrations.QuickAccessOverlayService.start(applicationContext)
                 isAlreadyStartup = true
 
             } catch (e: Exception) {

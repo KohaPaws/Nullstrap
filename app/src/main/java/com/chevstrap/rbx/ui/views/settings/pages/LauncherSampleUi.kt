@@ -29,6 +29,8 @@ import com.chevstrap.rbx.R
 import com.chevstrap.rbx.ui.components.FluentTheme
 import com.chevstrap.rbx.ui.viewModels.MethodPair
 import com.chevstrap.rbx.ui.views.customDialogs.FluentDialog
+import com.chevstrap.rbx.utility.PerformanceLaunchProfiles
+import com.chevstrap.rbx.utility.profiles.ProfileStore
 import org.json.JSONArray
 
 object LauncherSampleUi {
@@ -790,15 +792,63 @@ object LauncherSampleUi {
     }
 
     private fun launchButtons(context: Context, title: String, onClick: () -> Unit): View {
-        if (!App.config.data.compactPlusEnabled) return accentButton(context, title, R.drawable.lucide_play, onClick)
         return LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(accentButton(context, title, R.drawable.lucide_play, onClick).apply { maxLines = 2 },
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(smallButton(context, "Private server") { PrivateServerUi.showJoinPrompt(context) }.apply { maxLines = 2; minimumHeight = px(context, 48f) },
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(context, 8f) })
+            orientation = LinearLayout.VERTICAL
+            val actions = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val mainButton = accentButton(context, title, R.drawable.lucide_play, onClick).apply { maxLines = 2 }
+            if (App.config.data.compactPlusEnabled) {
+                actions.addView(mainButton, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                actions.addView(smallButton(context, "Private server") { PrivateServerUi.showJoinPrompt(context) }.apply {
+                    maxLines = 2
+                    minimumHeight = px(context, 48f)
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = px(context, 8f)
+                })
+            } else {
+                actions.addView(mainButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            }
+            addView(actions)
+
+            val selected = PerformanceLaunchProfiles.mode(App.config.data.performanceMode)
+            val profileButton = smallButton(context, "Launch profile · ${selected.name}") { }
+            profileButton.setOnClickListener { showLaunchProfiles(context, profileButton) }
+            addView(profileButton.apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(context, 44f)).apply {
+                    topMargin = px(context, 8f)
+                }
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
         }
+    }
+
+    private fun showLaunchProfiles(context: Context, profileButton: TextView) {
+        val activity = FluentDialog.activity(context) ?: return
+        val activeId = PerformanceLaunchProfiles.mode(App.config.data.performanceMode).id
+        val items = PerformanceLaunchProfiles.modes.map { mode ->
+            FluentDialog.Item(
+                title = mode.name,
+                subtitle = mode.description,
+                icon = R.drawable.lucide_gauge,
+                selected = mode.id == activeId,
+                onClick = {
+                    PerformanceLaunchProfiles.apply(mode.id, App.config.data)
+                    ProfileStore.syncActiveLaunchSettings()
+                    profileButton.text = "Launch profile · ${mode.name}"
+                }
+            )
+        }
+        FluentDialog.showList(
+            activity,
+            "Launch performance",
+            items,
+            "Done",
+            icon = R.drawable.lucide_gauge,
+            subtitle = "FastFlags apply when Roblox next launches. Root or Shizuku access is required."
+        )
     }
 
     class SwitchHolder(val view: View, private val render: (Boolean, Boolean) -> Unit, private val onChange: (Boolean) -> Unit) {

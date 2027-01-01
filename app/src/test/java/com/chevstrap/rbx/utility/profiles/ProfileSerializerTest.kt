@@ -19,7 +19,9 @@ class ProfileSerializerTest {
                 virtualSpacePackage = "com.roblox.client.clone",
                 region = "EU",
                 builtInTweaks = mapOf("fps" to true, "grass" to false),
-                enabledMods = listOf("builtin:ai", "custom:example.lua")
+                enabledMods = listOf("builtin:ai", "custom:example.lua"),
+                performanceMode = "balanced",
+                fpsUnlockCap = "60"
             ),
             Profile(id = "p2", name = "Default")
         )

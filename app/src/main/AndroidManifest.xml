@@ -26,6 +26,10 @@
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+	<uses-permission android:name="android.permission.WRITE_SETTINGS" />
+	<uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+	<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+	<uses-permission android:name="android.permission.WAKE_LOCK" />
 
 	<uses-permission
 		android:name="android.permission.READ_EXTERNAL_STORAGE"
@@ -36,6 +40,7 @@
 		android:maxSdkVersion="29" />
 
 	<application
+		android:localeConfig="@xml/locales_config"
 		android:name=".App"
 		android:allowBackup="true"
 		android:icon="@mipmap/ic_launcher"
@@ -100,6 +105,9 @@
 			android:configChanges="orientation|screenSize|smallestScreenSize"
 			android:exported="false"
 			android:theme="@style/AppTheme.NoActionBar" />
+		<activity android:name=".ui.views.settings.pages.SessionToolsActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
+		<activity android:name=".ui.views.settings.pages.MacroManagerActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
+		<activity android:name=".ui.views.settings.pages.GameControlsActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
 
 		<receiver
 			android:name=".NotificationReceiver"
@@ -131,6 +139,18 @@
 			android:name=".WatcherService"
 			android:exported="false"
 			android:foregroundServiceType="dataSync" />
+
+		<service android:name=".integrations.QuickAccessOverlayService" android:exported="false" />
+		<service
+			android:name=".integrations.MacroAccessibilityService"
+			android:exported="true"
+			android:label="@string/macro_accessibility_service_label"
+			android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+			<intent-filter>
+				<action android:name="android.accessibilityservice.AccessibilityService" />
+			</intent-filter>
+			<meta-data android:name="android.accessibilityservice" android:resource="@xml/macro_accessibility_service" />
+		</service>
 
 		<!-- AFK auto-rejoin Service -->
 		<service

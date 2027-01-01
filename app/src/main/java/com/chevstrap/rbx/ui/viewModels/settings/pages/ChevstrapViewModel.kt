@@ -35,6 +35,13 @@ class ChevstrapViewModel {
             App.saveConfigIfChanged()
         }
 
+    var quickAccessEnabled: Boolean
+        get() = App.config.data.quickAccessEnabled
+        set(value) {
+            App.config.data.quickAccessEnabled = value
+            App.saveConfigIfChanged()
+        }
+
     var appThemeInApp: String
         get() {
             val value = App.config.data.appThemeInApp

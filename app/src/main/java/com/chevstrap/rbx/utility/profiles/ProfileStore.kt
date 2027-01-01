@@ -22,7 +22,9 @@ object ProfileStore {
             flags = App.config.data.flagTweakFlags,
             region = App.config.data.preferredRegion,
             virtualSpacePackage = App.config.data.virtualSpacePackage,
-            builtInTweaks = snapshotTweaks()
+            builtInTweaks = snapshotTweaks(),
+            performanceMode = App.config.data.performanceMode,
+            fpsUnlockCap = App.config.data.fpsUnlockCap
         )
         App.config.data.profiles = listOf(fallback)
         App.config.data.activeProfileId = DEFAULT_ID
@@ -35,12 +37,47 @@ object ProfileStore {
         return profiles().firstOrNull { it.id == id } ?: profiles().first()
     }
 
+    fun organizedProfiles(): List<Profile> = profiles().sortedWith(
+        compareByDescending<Profile> { it.favorite }.thenBy { it.folder.lowercase() }.thenBy { it.name.lowercase() }
+    )
+
+    fun tweaksFor(profile: Profile): FlagTweaks.Tweaks {
+        val saved = profile.builtInTweaks.orEmpty()
+        return FlagTweaks.Tweaks(
+            fps = true,
+            fpsCounter = saved["fpsCounter"] == true,
+            sky = saved["sky"] == true,
+            grass = saved["grass"] == true,
+            shadows = saved["shadows"] == true,
+            textures = saved["textures"] == true
+        )
+    }
+
     fun upsert(profile: Profile) {
         val updated = profiles().toMutableList()
         val index = updated.indexOfFirst { it.id == profile.id }
         if (index >= 0) updated[index] = profile else updated.add(profile)
         App.config.data.profiles = updated
         App.saveConfigIfChanged()
+    }
+
+    fun importProfiles(imported: List<Profile>): List<Profile> {
+        val current = profiles().toMutableList()
+        val names = current.mapTo(HashSet()) { it.name.lowercase() }
+        val copies = imported.map { source ->
+            val baseName = source.name.trim().take(80).ifBlank { "Imported profile" }
+            var name = baseName
+            var suffix = 2
+            while (name.lowercase() in names) {
+                name = "$baseName ($suffix)"
+                suffix++
+            }
+            names.add(name.lowercase())
+            source.copy(id = UUID.randomUUID().toString(), name = name)
+        }
+        App.config.data.profiles = current + copies
+        App.saveConfigIfChanged()
+        return copies
     }
 
     fun delete(id: String) {
@@ -66,7 +103,9 @@ object ProfileStore {
             flags = App.config.data.flagTweakFlags,
             region = App.config.data.preferredRegion,
             virtualSpacePackage = App.config.data.virtualSpacePackage,
-            builtInTweaks = snapshotTweaks()
+            builtInTweaks = snapshotTweaks(),
+            performanceMode = App.config.data.performanceMode,
+            fpsUnlockCap = App.config.data.fpsUnlockCap
         )
         upsert(profile)
         return profile
@@ -80,7 +119,9 @@ object ProfileStore {
             flags = App.config.data.flagTweakFlags,
             region = App.config.data.preferredRegion,
             virtualSpacePackage = App.config.data.virtualSpacePackage,
-            builtInTweaks = snapshotTweaks()
+            builtInTweaks = snapshotTweaks(),
+            performanceMode = App.config.data.performanceMode,
+            fpsUnlockCap = App.config.data.fpsUnlockCap
         )
         upsert(profile)
         return profile
@@ -92,6 +133,7 @@ object ProfileStore {
             App.config.data.preferredRegion = profile.region
         }
         App.config.data.virtualSpacePackage = profile.virtualSpacePackage
+        App.config.data.performanceMode = profile.performanceMode
         profile.builtInTweaks?.let { tweaks ->
             App.config.data.flagTweakFps = tweaks["fps"] == true
             App.config.data.flagTweakFpsCounter = tweaks["fpsCounter"] == true
@@ -100,12 +142,26 @@ object ProfileStore {
             App.config.data.flagTweakShadows = tweaks["shadows"] == true
             App.config.data.flagTweakTextures = tweaks["textures"] == true
         }
+        App.config.data.fpsUnlockCap = "244"
+        App.config.data.flagTweakFps = true
         App.config.data.activeProfileId = profile.id
         App.saveConfigIfChanged()
     }
 
     fun applyById(id: String) {
         profiles().firstOrNull { it.id == id }?.let(::apply)
+    }
+
+    fun syncActiveLaunchSettings() {
+        val profile = active().copy(
+            flags = App.config.data.flagTweakFlags,
+            region = App.config.data.preferredRegion,
+            virtualSpacePackage = App.config.data.virtualSpacePackage,
+            builtInTweaks = snapshotTweaks(),
+            performanceMode = App.config.data.performanceMode,
+            fpsUnlockCap = App.config.data.fpsUnlockCap
+        )
+        upsert(profile)
     }
 
     fun ensureDefault() {

@@ -1,11 +1,13 @@
 package com.chevstrap.rbx.integrations
 
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.provider.Settings
 import com.chevstrap.rbx.App
 import com.chevstrap.rbx.appDirectories.CommonAppData
 import com.chevstrap.rbx.ui.FpsOverlay
+import com.chevstrap.rbx.utility.PerformanceHudRules
 import com.chevstrap.rbx.utility.RootShell
 import java.util.Locale
 
@@ -138,38 +140,43 @@ object FpsMonitor {
             return
         }
 
-        if (!config.useRootAccess || !RootShell.isRootGranted()) {
+        val rootAvailable = config.useRootAccess && runCatching { RootShell.isRootGranted() }.getOrDefault(false)
+        val packageName = if (rootAvailable) activeRobloxPackage() else null
+        val sessionActive = ExperienceSessionBus.hasActiveSession()
+        if (packageName == null && !sessionActive) {
             dismissIfCurrent(runGeneration)
             return
         }
 
-        val packageName = activeRobloxPackage()
-        if (packageName == null) {
-            dismissIfCurrent(runGeneration)
-            return
-        }
-
-        val fps = readFps(packageName)
+        val fps = packageName?.let { runCatching { readFps(it) }.getOrNull() }
         val now = System.currentTimeMillis()
         val displayFps = synchronized(lock) {
             if (!running || generation != runGeneration) return
+            if (packageName == null) {
+                lastFps = null
+                lastFpsAt = 0L
+                return@synchronized null
+            }
             if (fps != null) {
                 lastFps = fps
                 lastFpsAt = now
             }
             fps ?: lastFps?.takeIf { now - lastFpsAt < LAST_FPS_TTL_MS }
         }
-        val text = if (displayFps == null) {
-            "FPS --"
-        } else {
-            "FPS $displayFps"
-        }
+        val details = PerformanceHudRules.formatDetails(readBatteryPercent(context), ExperienceSessionBus.activeSessionElapsedMillis())
 
         synchronized(lock) {
             if (running && generation == runGeneration && App.config.data.fpsOverlayEnabled) {
-                FpsOverlay.show(context, text, config.fpsOverlayPosition)
+                FpsOverlay.show(context, displayFps, details, config.fpsOverlayPosition)
             }
         }
+    }
+
+    private fun readBatteryPercent(context: android.content.Context): Int? = try {
+        val manager = context.getSystemService(android.content.Context.BATTERY_SERVICE) as? BatteryManager
+        manager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
+    } catch (_: Exception) {
+        null
     }
 
     private fun activeRobloxPackage(): String? {

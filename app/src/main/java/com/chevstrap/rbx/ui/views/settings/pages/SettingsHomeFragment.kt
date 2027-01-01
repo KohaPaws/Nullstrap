@@ -75,7 +75,7 @@ class SettingsHomeFragment : Fragment() {
 
     fun showProfileComparison() {
         val screen = activity ?: return
-        val profiles = com.chevstrap.rbx.utility.profiles.ProfileStore.profiles()
+        val profiles = com.chevstrap.rbx.utility.profiles.ProfileStore.organizedProfiles()
         FluentDialog.showList(screen, "Compare profile", profiles.map { profile ->
             FluentDialog.Item(profile.name, "${profile.flags.size} flags · ${profile.region} · ${profile.virtualSpacePackage.ifBlank { "default space" }}") {
                 val current = App.config.data
@@ -89,6 +89,66 @@ class SettingsHomeFragment : Fragment() {
                 FluentDialog.showText(screen, profile.name, detail, getString(android.R.string.ok))
             }
         }, getString(android.R.string.cancel))
+    }
+
+    fun showProfileOrganization() {
+        val screen = activity ?: return
+        val store = com.chevstrap.rbx.utility.profiles.ProfileStore
+        FluentDialog.showList(screen, "Organize profiles", store.organizedProfiles().map { profile ->
+            val metadata = buildList {
+                if (profile.favorite) add("Favorite")
+                if (profile.folder.isNotBlank()) add("Folder: ${profile.folder}")
+                if (profile.notes.isNotBlank()) add(profile.notes)
+            }.joinToString(" · ").ifBlank { "No notes or folder" }
+            FluentDialog.Item(if (profile.favorite) "★ ${profile.name}" else profile.name, metadata) {
+                FluentDialog.showList(screen, profile.name, listOf(
+                    FluentDialog.Item(if (profile.favorite) "Remove favorite" else "Add favorite") {
+                        store.upsert(profile.copy(favorite = !profile.favorite))
+                    },
+                    FluentDialog.Item("Set folder", profile.folder.ifBlank { "Unfiled" }) {
+                        FluentDialog.showInput(screen, "Profile folder", "Folder name", "Save", initial = profile.folder) { value ->
+                            store.upsert(profile.copy(folder = value.trim().take(48)))
+                        }
+                    },
+                    FluentDialog.Item("Edit note", profile.notes.ifBlank { "No note" }) {
+                        FluentDialog.showInput(screen, "Profile note", "Short note", "Save", initial = profile.notes) { value ->
+                            store.upsert(profile.copy(notes = value.trim().take(240)))
+                        }
+                    }
+                ), getString(android.R.string.cancel))
+            }
+        }, getString(android.R.string.cancel))
+    }
+
+    fun showDeviceDiagnostics() {
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val report = withContext(Dispatchers.IO) { com.chevstrap.rbx.utility.DeviceDiagnostics.report(appContext) }
+            if (!isAdded) return@launch
+            val body = LauncherSampleUi.label(requireContext(), report, 13f, FluentTheme.TEXT).apply {
+                typeface = android.graphics.Typeface.MONOSPACE
+                setPadding(LauncherSampleUi.px(context, 24f), 0, LauncherSampleUi.px(context, 24f), LauncherSampleUi.px(context, 18f))
+                setTextIsSelectable(true)
+            }
+            FluentDialog.showContent(requireActivity(), getString(R.string.diagnostics_title), body, getString(R.string.diagnostics_copy), secondaryText = getString(R.string.diagnostics_close), onPrimary = {
+                val clipboard = requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Nullstrap diagnostics", report))
+                android.widget.Toast.makeText(requireContext(), getString(R.string.diagnostics_copied), android.widget.Toast.LENGTH_SHORT).show()
+                true
+            })
+        }
+    }
+
+    fun showLanguagePicker() {
+        val manager = com.chevstrap.rbx.utility.AppLanguageManager
+        FluentDialog.showList(requireActivity(), getString(R.string.language_picker_title), manager.languages.map { language ->
+            val name = getString(language.labelId)
+            FluentDialog.Item(name, if (language.tag == App.config.data.appLanguage) "Selected" else null, selected = language.tag == App.config.data.appLanguage) {
+                App.config.data.appLanguage = language.tag
+                App.saveConfigIfChanged()
+                manager.apply(requireContext(), language.tag)
+            }
+        }, getString(android.R.string.cancel), subtitle = getString(R.string.language_picker_description))
     }
 
     fun addButton(

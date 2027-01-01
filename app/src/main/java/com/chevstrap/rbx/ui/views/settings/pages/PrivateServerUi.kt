@@ -71,7 +71,19 @@ object PrivateServerUi {
         Thread {
             runCatching { CustomWatcher.getInstance().ensureRunning() }
             Handler(Looper.getMainLooper()).post {
-                if (!open(appContext, link)) {
+                val valid = PrivateServerStore.validateLink(link)
+                val placeId = valid?.placeId
+                if (placeId != null) {
+                    val universeId = runCatching { GamesHistoryStore.read(250).firstOrNull { it.placeId == placeId }?.universeId ?: 0L }.getOrDefault(0L)
+                    GameProfileLauncher.launch(appContext, placeId, universeId, "Private server") {
+                        val opened = open(appContext, link)
+                        if (!opened) {
+                            runCatching { PrivateServerStore.cancelPending(link) }
+                            Toast.makeText(appContext, "Could not open the private server link", Toast.LENGTH_LONG).show()
+                        }
+                        opened
+                    }
+                } else if (!open(appContext, link)) {
                     runCatching { PrivateServerStore.cancelPending(link) }
                     Toast.makeText(appContext, "Could not open the private server link", Toast.LENGTH_LONG).show()
                 }
@@ -107,7 +119,9 @@ object PrivateServerUi {
             setPadding(inset, 0, inset, inset)
         }
         FluentDialog.showContent(activity, "Join private server?", body, "Join", secondaryText = activity.getString(android.R.string.cancel), onPrimary = {
-            if (!open(context, server.link)) Toast.makeText(context, "Could not open the private server link", Toast.LENGTH_SHORT).show()
+            GameProfileLauncher.launch(context, server.placeId, server.universeId, server.gameName.ifBlank { server.name }) {
+                open(context, server.link)
+            }
             true
         })
     }

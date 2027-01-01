@@ -15,5 +15,10 @@ data class Profile(
     var virtualSpacePackage: String = "",
     var region: String = "auto",
     var builtInTweaks: Map<String, Boolean>? = null,
-    var enabledMods: List<String>? = null
+    var enabledMods: List<String>? = null,
+    var performanceMode: String = "custom",
+    var fpsUnlockCap: String = "244",
+    var folder: String = "",
+    var favorite: Boolean = false,
+    var notes: String = ""
 )

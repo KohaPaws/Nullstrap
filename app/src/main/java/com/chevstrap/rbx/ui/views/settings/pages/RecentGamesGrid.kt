@@ -122,7 +122,12 @@ object RecentGamesGrid {
     private fun showActions(context: Context, entry: GamesHistoryStore.Entry, onFavoritesChanged: (() -> Unit)?) {
         val activity = FluentDialog.activity(context) ?: return
         fun launch(game: GamesHistoryStore.Entry) {
-            try { game.rejoin(context) } catch (e: Exception) {
+            try {
+                GameProfileLauncher.launch(context, game.placeId, game.universeId, game.name.ifBlank { "Place ${game.placeId}" }) {
+                    game.rejoin(context)
+                    true
+                }
+            } catch (e: Exception) {
                 App.logger.writeException("RecentGamesGrid::launch", e)
                 Toast.makeText(context, "Could not launch game", Toast.LENGTH_SHORT).show()
             }
@@ -139,6 +144,14 @@ object RecentGamesGrid {
             actions.add(FluentDialog.Item("Join last saved private server") { PrivateServerUi.joinLast(context, entry) })
             actions.add(FluentDialog.Item("Saved private servers") { PrivateServerUi.showSaved(context, entry) })
         }
+        val assigned = com.chevstrap.rbx.utility.GameProfileAssignments.assignedProfile(entry.universeId, entry.placeId)
+        actions.add(FluentDialog.Item(context.getString(com.chevstrap.rbx.R.string.game_profile_assign_title),
+            context.getString(com.chevstrap.rbx.R.string.game_profile_assign_current, assigned?.name ?: context.getString(com.chevstrap.rbx.R.string.game_profile_global_title))) {
+            showProfilePicker(context, entry, onFavoritesChanged)
+        })
+        actions.add(FluentDialog.Item("Browse public servers", "View player counts and Roblox-reported ping") {
+            PublicServerBrowserUi.show(context, entry.placeId, entry.universeId, entry.name.ifBlank { "Place ${entry.placeId}" })
+        })
         actions.add(FluentDialog.Item(if (isFavorite(context, entry)) "Remove favorite" else "Add favorite") {
             val preferences = context.getSharedPreferences("favorite_games", Context.MODE_PRIVATE)
             preferences.edit().putBoolean(favoriteKey(entry), !isFavorite(context, entry)).apply()
@@ -150,6 +163,26 @@ object RecentGamesGrid {
             }
         })
         FluentDialog.showList(activity, entry.name.ifBlank { "Place ${entry.placeId}" }, actions, context.getString(android.R.string.cancel))
+    }
+
+    private fun showProfilePicker(context: Context, entry: GamesHistoryStore.Entry, onChanged: (() -> Unit)?) {
+        val activity = FluentDialog.activity(context) ?: return
+        val currentId = com.chevstrap.rbx.utility.GameProfileAssignments.assignedProfileId(entry.universeId, entry.placeId)
+        val profiles = com.chevstrap.rbx.utility.profiles.ProfileStore.organizedProfiles()
+        val items = listOf(FluentDialog.Item(context.getString(com.chevstrap.rbx.R.string.game_profile_global_title),
+            context.getString(com.chevstrap.rbx.R.string.game_profile_global_description), selected = currentId == null) {
+            com.chevstrap.rbx.utility.GameProfileAssignments.assign(entry.universeId, entry.placeId, null)
+            onChanged?.invoke()
+            Toast.makeText(context, context.getString(com.chevstrap.rbx.R.string.game_profile_global_selected), Toast.LENGTH_SHORT).show()
+        }) + profiles.map { profile ->
+            FluentDialog.Item(profile.name, context.getString(com.chevstrap.rbx.R.string.game_profile_profile_summary, profile.flags.size, profile.performanceMode), selected = profile.id == currentId) {
+                com.chevstrap.rbx.utility.GameProfileAssignments.assign(entry.universeId, entry.placeId, profile.id)
+                onChanged?.invoke()
+                Toast.makeText(context, context.getString(com.chevstrap.rbx.R.string.game_profile_assigned_to, profile.name, entry.name), Toast.LENGTH_SHORT).show()
+            }
+        }
+        FluentDialog.showList(activity, context.getString(com.chevstrap.rbx.R.string.game_profile_picker_title), items,
+            context.getString(android.R.string.cancel), subtitle = context.getString(com.chevstrap.rbx.R.string.game_profile_picker_description))
     }
 
     private fun sessionText(entry: GamesHistoryStore.Entry, active: Boolean): String {

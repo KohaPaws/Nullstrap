@@ -69,8 +69,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        versionCode = 10
-        versionName = "2.0.8"
+        versionCode = 11
+        versionName = "2.0.9"
     }
 
     signingConfigs {
@@ -119,6 +119,7 @@ android {
 dependencies {
     implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.work:work-runtime-ktx:2.10.1")
+    implementation("com.google.zxing:core:3.5.3")
     implementation(files(layout.buildDirectory.file("generated/discord-sdk/discord_partner_sdk.aar")).builtBy(prepareDiscordSdk))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
