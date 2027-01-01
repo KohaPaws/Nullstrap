@@ -17,8 +17,10 @@ import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.graphics.toColorInt
+import com.chevstrap.rbx.App
 import com.chevstrap.rbx.SettingsActivity
 import com.chevstrap.rbx.ui.components.FluentTheme
+import com.chevstrap.rbx.ui.views.settings.pages.LauncherSampleUi
 
 class QuickAccessOverlayService : Service() {
     private var windowManager: WindowManager? = null
@@ -28,6 +30,7 @@ class QuickAccessOverlayService : Service() {
     private var sessionPanel: LinearLayout? = null
     private var sessionLabel: TextView? = null
     private var stopwatchLabel: TextView? = null
+    private var hudSwitch: LauncherSampleUi.SwitchHolder? = null
     private var stopwatchStart = 0L
     private var stopwatchElapsed = 0L
     private var stopwatchRunning = false
@@ -47,6 +50,7 @@ class QuickAccessOverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         attach()
     }
 
@@ -63,6 +67,7 @@ class QuickAccessOverlayService : Service() {
         root = null
         panel = null
         sessionPanel = null
+        if (instance === this) instance = null
         super.onDestroy()
     }
 
@@ -99,6 +104,19 @@ class QuickAccessOverlayService : Service() {
         stopwatchLabel = TextView(this).apply { setTextColor(FluentTheme.TEXT.toColorInt()); textSize = 12f; setPadding((8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt()) }
         tools.addView(sessionLabel)
         tools.addView(stopwatchLabel)
+        val fpsSwitch = LauncherSampleUi.switch(this, App.config.data.fpsOverlayEnabled) { enabled ->
+            App.config.data.fpsOverlayEnabled = enabled
+            App.saveConfigIfChanged()
+            if (enabled) FpsMonitor.start() else FpsMonitor.stop()
+        }
+        hudSwitch = fpsSwitch
+        tools.addView(LauncherSampleUi.row(this,
+            getString(com.chevstrap.rbx.R.string.menu_integrations_fps_overlay_title),
+            getString(com.chevstrap.rbx.R.string.menu_integrations_fps_overlay_description),
+            com.chevstrap.rbx.R.drawable.lucide_activity,
+            fpsSwitch.view,
+            { fpsSwitch.setChecked(!fpsSwitch.isChecked) }
+        ))
         addTool(tools, getString(com.chevstrap.rbx.R.string.session_start_stop)) { toggleStopwatch() }
         addTool(tools, getString(com.chevstrap.rbx.R.string.session_capture_screenshot)) { ScreenshotCaptureService.captureScreenshot(this) }
         addTool(tools, getString(com.chevstrap.rbx.R.string.session_open_full_tools)) { launch(com.chevstrap.rbx.ui.views.settings.pages.SessionToolsActivity::class.java) }
@@ -194,6 +212,7 @@ class QuickAccessOverlayService : Service() {
     private fun showSessionPopup() {
         panel?.visibility = View.GONE
         sessionPanel?.visibility = View.VISIBLE
+        hudSwitch?.setChecked(App.config.data.fpsOverlayEnabled, notify = false)
         sessionRefresh.run()
         params?.let { layout -> root?.let { view -> runCatching { windowManager?.updateViewLayout(view, layout) } } }
     }
@@ -232,6 +251,21 @@ class QuickAccessOverlayService : Service() {
     }
 
     companion object {
+        @Volatile private var instance: QuickAccessOverlayService? = null
+
+        fun hideForScreenshot(): Int? {
+            val service = instance ?: return null
+            val view = service.root ?: return null
+            val previousVisibility = view.visibility
+            view.visibility = View.INVISIBLE
+            return previousVisibility
+        }
+
+        fun restoreAfterScreenshot(previousVisibility: Int?) {
+            if (previousVisibility == null) return
+            instance?.root?.visibility = previousVisibility
+        }
+
         fun start(context: Context) {
             if (Settings.canDrawOverlays(context)) runCatching {
                 context.applicationContext.startService(Intent(context, QuickAccessOverlayService::class.java))

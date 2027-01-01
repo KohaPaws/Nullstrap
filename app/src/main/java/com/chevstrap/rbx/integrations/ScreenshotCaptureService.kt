@@ -18,6 +18,8 @@ import com.chevstrap.rbx.utility.ScreenshotStore
 import java.util.concurrent.Executors
 
 class ScreenshotCaptureService : AccessibilityService() {
+    private var captureToken = 0
+    private var captureInProgress = false
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
 
@@ -32,15 +34,33 @@ class ScreenshotCaptureService : AccessibilityService() {
     }
 
     private fun capture() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            showToast(getString(R.string.screenshot_android11_required))
-            return
+        mainHandler.post {
+            if (captureInProgress) return@post
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                showToast(getString(R.string.screenshot_android11_required))
+                return@post
+            }
+            captureInProgress = true
+            val token = ++captureToken
+            val previousQuickAccessVisibility = QuickAccessOverlayService.hideForScreenshot()
+            mainHandler.postDelayed({
+                if (captureInProgress && captureToken == token) {
+                    captureInProgress = false
+                    QuickAccessOverlayService.restoreAfterScreenshot(previousQuickAccessVisibility)
+                    showToast(getString(R.string.screenshot_capture_failed))
+                }
+            }, 20_000L)
+            beginCapture(token, previousQuickAccessVisibility)
         }
+    }
+
+    private fun beginCapture(token: Int, previousQuickAccessVisibility: Int?) {
         try {
             takeScreenshot(Display.DEFAULT_DISPLAY, captureExecutor, object : TakeScreenshotCallback {
                 override fun onSuccess(screenshot: ScreenshotResult) {
                     var wrapped: Bitmap? = null
                     var copy: Bitmap? = null
+                    var preview: Bitmap? = null
                     try {
                         val hardware = screenshot.hardwareBuffer
                         try {
@@ -53,24 +73,38 @@ class ScreenshotCaptureService : AccessibilityService() {
                         val uri = ScreenshotStore.saveBitmap(applicationContext, bitmap)
                             ?: throw IllegalStateException("Could not save the screenshot.")
                         val scale = minOf(1f, 200f / maxOf(bitmap.width, bitmap.height).coerceAtLeast(1))
-                        val preview = if (scale < 1f) {
+                        preview = if (scale < 1f) {
                             Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt().coerceAtLeast(1), (bitmap.height * scale).toInt().coerceAtLeast(1), true)
                         } else bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: throw IllegalStateException("Could not prepare the screenshot preview.")
-                        mainHandler.post { ScreenshotCropOverlay.show(applicationContext, uri.toString(), preview) }
+                        finishCapture(token, previousQuickAccessVisibility, uri.toString(), preview, null)
+                        preview = null
                     } catch (error: Throwable) {
-                        showToast(error.message?.takeIf { it.isNotBlank() } ?: getString(R.string.screenshot_capture_failed))
+                        finishCapture(token, previousQuickAccessVisibility, null, null,
+                            error.message?.takeIf { it.isNotBlank() } ?: getString(R.string.screenshot_capture_failed))
                     } finally {
                         runCatching { copy?.recycle() }
                         if (wrapped !== copy) runCatching { wrapped?.recycle() }
+                        runCatching { preview?.recycle() }
                     }
                 }
 
                 override fun onFailure(errorCode: Int) {
-                    showToast(getString(R.string.screenshot_capture_failed))
+                    finishCapture(token, previousQuickAccessVisibility, null, null, getString(R.string.screenshot_capture_failed))
                 }
             })
         } catch (error: Throwable) {
-            showToast(error.message?.takeIf { it.isNotBlank() } ?: getString(R.string.screenshot_capture_failed))
+            finishCapture(token, previousQuickAccessVisibility, null, null,
+                error.message?.takeIf { it.isNotBlank() } ?: getString(R.string.screenshot_capture_failed))
+        }
+    }
+
+    private fun finishCapture(token: Int, previousQuickAccessVisibility: Int?, uri: String?, preview: Bitmap?, error: String?) {
+        mainHandler.post {
+            if (!captureInProgress || captureToken != token) { runCatching { preview?.recycle() }; return@post }
+            captureInProgress = false
+            QuickAccessOverlayService.restoreAfterScreenshot(previousQuickAccessVisibility)
+            if (uri != null && preview != null) ScreenshotCropOverlay.show(applicationContext, uri, preview)
+            else showToast(error ?: getString(R.string.screenshot_capture_failed))
         }
     }
 
