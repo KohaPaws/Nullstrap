@@ -52,7 +52,11 @@ class ScreenshotCaptureService : AccessibilityService() {
                         val bitmap = copy ?: throw IllegalStateException("Could not decode the captured screen.")
                         val uri = ScreenshotStore.saveBitmap(applicationContext, bitmap)
                             ?: throw IllegalStateException("Could not save the screenshot.")
-                        mainHandler.post { ScreenshotCropOverlay.show(applicationContext, uri.toString()) }
+                        val scale = minOf(1f, 200f / maxOf(bitmap.width, bitmap.height).coerceAtLeast(1))
+                        val preview = if (scale < 1f) {
+                            Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt().coerceAtLeast(1), (bitmap.height * scale).toInt().coerceAtLeast(1), true)
+                        } else bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: throw IllegalStateException("Could not prepare the screenshot preview.")
+                        mainHandler.post { ScreenshotCropOverlay.show(applicationContext, uri.toString(), preview) }
                     } catch (error: Throwable) {
                         showToast(error.message?.takeIf { it.isNotBlank() } ?: getString(R.string.screenshot_capture_failed))
                     } finally {

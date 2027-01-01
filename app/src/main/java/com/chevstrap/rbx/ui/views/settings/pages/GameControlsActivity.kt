@@ -41,7 +41,7 @@ class GameControlsActivity : AppCompatActivity() {
         content.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_desc), 13f, FluentTheme.SUBTLE))
         addToggle(
             getString(R.string.game_controls_enable),
-            getString(R.string.game_controls_note),
+            getString(R.string.game_controls_enable_desc),
             App.config.data.gameControlsEnabled
         ) { enabled ->
             App.config.data.gameControlsEnabled = enabled
@@ -55,7 +55,7 @@ class GameControlsActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(6) }
         })
         val notifications = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        addToggle(getString(R.string.game_controls_dnd), getString(R.string.game_controls_note), App.config.data.gameControlDndEnabled) { enabled ->
+        addToggle(getString(R.string.game_controls_dnd), getString(R.string.game_controls_dnd_desc), App.config.data.gameControlDndEnabled) { enabled ->
             if (enabled && !notifications.isNotificationPolicyAccessGranted) {
                 App.config.data.gameControlDndEnabled = false
                 runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
@@ -65,7 +65,7 @@ class GameControlsActivity : AppCompatActivity() {
                 saveAndApply()
             }
         }
-        addToggle(getString(R.string.game_controls_wifi), getString(R.string.game_controls_note), App.config.data.gameControlLowLatencyWifiEnabled) { enabled ->
+        addToggle(getString(R.string.game_controls_wifi), getString(R.string.game_controls_wifi_desc), App.config.data.gameControlLowLatencyWifiEnabled) { enabled ->
             if (enabled && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                 App.config.data.gameControlLowLatencyWifiEnabled = false
                 android.widget.Toast.makeText(this, getString(R.string.session_android10_required), android.widget.Toast.LENGTH_SHORT).show()

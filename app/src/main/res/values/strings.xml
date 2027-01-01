@@ -69,6 +69,7 @@
     <string name="game_controls_title">Android game controls</string>
     <string name="game_controls_desc">These controls apply during tracked Roblox sessions and restore their previous values when the session ends.</string>
     <string name="game_controls_enable">Enable game-session controls</string>
+    <string name="game_controls_enable_desc">Apply selected controls during tracked Roblox sessions and restore them afterward.</string>
     <string name="game_controls_brightness">Brightness override (0 = leave system setting unchanged)</string>
     <string name="game_controls_brightness_unchanged">Requested brightness: unchanged</string>
     <string name="game_controls_brightness_value">Requested brightness: %1$d%%</string>
@@ -77,8 +78,10 @@
     <string name="game_controls_refresh_default">Refresh rate · System default</string>
     <string name="game_controls_refresh_value">Refresh rate · %1$d Hz</string>
     <string name="game_controls_dnd">Enable Priority Do Not Disturb during sessions</string>
+    <string name="game_controls_dnd_desc">Requires Notification Policy access; the previous filter is restored after the session.</string>
     <string name="game_controls_wifi">Request Wi-Fi low-latency mode</string>
-    <string name="game_controls_note">Controls are capability-gated. Brightness and Do Not Disturb require Android-granted access. Wi-Fi low-latency mode is a best-effort Wi-Fi lock, not a server-ping guarantee.</string>
+    <string name="game_controls_wifi_desc">Uses the Android low-latency Wi-Fi lock when supported.</string>
+    <string name="game_controls_note">Brightness, refresh rate, and Do Not Disturb need Android-granted access. Wi-Fi low-latency mode is best-effort and does not guarantee server ping.</string>
     <string name="session_tools_title">Session tools</string>
     <string name="session_current_checking">Current Roblox session: checking…</string>
     <string name="session_current">Current Roblox session: %1$s</string>

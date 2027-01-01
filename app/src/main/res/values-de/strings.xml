@@ -84,6 +84,7 @@
     <string name="game_controls_title">Android-Spielsteuerung</string>
     <string name="game_controls_desc">Diese Einstellungen gelten während erkannter Roblox-Sitzungen und stellen danach die vorherigen Werte wieder her.</string>
     <string name="game_controls_enable">Sitzungssteuerung aktivieren</string>
+    <string name="game_controls_enable_desc">Wendet ausgewählte Steuerungen während erkannter Roblox-Sitzungen an und stellt sie danach wieder her.</string>
     <string name="game_controls_brightness">Helligkeit (0 = Systemeinstellung beibehalten)</string>
     <string name="game_controls_brightness_unchanged">Angeforderte Helligkeit: unverändert</string>
     <string name="game_controls_brightness_value">Angeforderte Helligkeit: %1$d%%</string>
@@ -92,8 +93,10 @@
     <string name="game_controls_refresh_default">Bildwiederholrate · Systemeinstellung</string>
     <string name="game_controls_refresh_value">Bildwiederholrate · %1$d Hz</string>
     <string name="game_controls_dnd">Prioritätsmodus „Nicht stören“ während Sitzungen aktivieren</string>
+    <string name="game_controls_dnd_desc">Benötigt Zugriff auf die Benachrichtigungsrichtlinie; der vorherige Filter wird danach wiederhergestellt.</string>
     <string name="game_controls_wifi">WLAN-Modus mit niedriger Latenz anfordern</string>
-    <string name="game_controls_note">Die Funktionen hängen vom Gerät ab. Helligkeit und Nicht stören benötigen Android-Berechtigungen. Der WLAN-Modus ist eine bestmögliche Sperre, keine Ping-Garantie.</string>
+    <string name="game_controls_wifi_desc">Verwendet die Android-WLAN-Sperre mit niedriger Latenz, sofern unterstützt.</string>
+    <string name="game_controls_note">Helligkeit, Bildwiederholrate und Nicht stören benötigen Android-Zugriff. Niedrige WLAN-Latenz ist bestmöglich und garantiert keinen Server-Ping.</string>
     <string name="session_tools_title">Sitzungstools</string>
     <string name="session_current_checking">Aktuelle Roblox-Sitzung: wird geprüft…</string>
     <string name="session_current">Aktuelle Roblox-Sitzung: %1$s</string>

@@ -2,6 +2,7 @@ package com.chevstrap.rbx.utility
 
 import android.content.ContentValues
 import android.content.Context
+import android.content.ContentUris
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -48,7 +49,13 @@ object ScreenshotStore {
             runCatching { context.contentResolver.delete(uri, null, null) }
             return null
         }
-        runCatching { context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null) }
+        val published = runCatching {
+            context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+        }.getOrDefault(0)
+        if (published <= 0) {
+            runCatching { context.contentResolver.delete(uri, null, null) }
+            return null
+        }
         return uri
     }
 
@@ -71,7 +78,7 @@ object ScreenshotStore {
                 val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
                 val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
                 while (cursor.moveToNext()) {
-                    val itemUri = Uri.withAppendedPath(uri, cursor.getLong(idCol).toString())
+                    val itemUri = ContentUris.withAppendedId(uri, cursor.getLong(idCol))
                     result += StoredScreenshot(itemUri, cursor.getString(nameCol).orEmpty(), cursor.getLong(dateCol))
                 }
             }

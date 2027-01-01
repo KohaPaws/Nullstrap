@@ -60,13 +60,15 @@ class ScreenshotCropActivity : AppCompatActivity() {
     }
 
     private fun loadScaled(uri: Uri): Bitmap? {
+        val bytes = ScreenshotStore.open(applicationContext, uri)?.use { it.readBytes() } ?: return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        ScreenshotStore.open(applicationContext, uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
         val maxDimension = maxOf(bounds.outWidth, bounds.outHeight)
         while (maxDimension / sample > 2800) sample *= 2
         val options = BitmapFactory.Options().apply { inSampleSize = sample; inPreferredConfig = Bitmap.Config.ARGB_8888 }
-        return ScreenshotStore.open(applicationContext, uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
     }
 
     private fun saveCrop(source: Uri) {

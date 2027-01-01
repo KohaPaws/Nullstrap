@@ -84,6 +84,7 @@
     <string name="game_controls_title">Controles de jogo do Android</string>
     <string name="game_controls_desc">Estes controles são aplicados durante sessões Roblox monitoradas e restauram os valores anteriores ao fim da sessão.</string>
     <string name="game_controls_enable">Ativar controles durante a sessão</string>
+    <string name="game_controls_enable_desc">Aplica os controles selecionados durante sessões Roblox monitoradas e os restaura depois.</string>
     <string name="game_controls_brightness">Ajuste de brilho (0 = manter configuração do sistema)</string>
     <string name="game_controls_brightness_unchanged">Brilho solicitado: sem alteração</string>
     <string name="game_controls_brightness_value">Brilho solicitado: %1$d%%</string>
@@ -92,8 +93,10 @@
     <string name="game_controls_refresh_default">Taxa de atualização · Padrão do sistema</string>
     <string name="game_controls_refresh_value">Taxa de atualização · %1$d Hz</string>
     <string name="game_controls_dnd">Ativar Não Perturbe prioritário durante sessões</string>
+    <string name="game_controls_dnd_desc">Requer acesso à política de notificações; o filtro anterior é restaurado no fim da sessão.</string>
     <string name="game_controls_wifi">Solicitar modo Wi-Fi de baixa latência</string>
-    <string name="game_controls_note">Os controles dependem do suporte do dispositivo. Brilho e Não Perturbe exigem acesso concedido pelo Android. O modo Wi-Fi de baixa latência é uma solicitação best-effort, não uma garantia de ping.</string>
+    <string name="game_controls_wifi_desc">Usa o bloqueio Wi-Fi de baixa latência do Android quando houver suporte.</string>
+    <string name="game_controls_note">Brilho, taxa de atualização e Não Perturbe exigem acesso do Android. O modo Wi-Fi de baixa latência é best-effort e não garante ping do servidor.</string>
     <string name="session_tools_title">Ferramentas de sessão</string>
     <string name="session_current_checking">Sessão Roblox atual: verificando…</string>
     <string name="session_current">Sessão Roblox atual: %1$s</string>
