@@ -38,8 +38,20 @@ class ChevstrapViewModel {
     var quickAccessEnabled: Boolean
         get() = App.config.data.quickAccessEnabled
         set(value) {
+            val context = App.appContext
+            if (value && context != null && !android.provider.Settings.canDrawOverlays(context)) {
+                runCatching {
+                    context.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:${context.packageName}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                return
+            }
             App.config.data.quickAccessEnabled = value
             App.saveConfigIfChanged()
+            if (context != null) {
+                if (value) com.chevstrap.rbx.integrations.QuickAccessOverlayService.start(context)
+                else com.chevstrap.rbx.integrations.QuickAccessOverlayService.stop(context)
+            }
         }
 
     var appThemeInApp: String

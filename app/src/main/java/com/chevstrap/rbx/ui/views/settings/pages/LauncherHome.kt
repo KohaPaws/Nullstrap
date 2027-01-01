@@ -9,6 +9,7 @@ import com.chevstrap.rbx.enums.OverlayPosition
 import com.chevstrap.rbx.ui.viewModels.MethodAction
 import com.chevstrap.rbx.ui.viewModels.MethodPair
 import com.chevstrap.rbx.ui.viewModels.settings.pages.BehaviourViewModel
+import com.chevstrap.rbx.ui.viewModels.settings.pages.ChevstrapViewModel
 import com.chevstrap.rbx.ui.viewModels.settings.pages.IntegrationsViewModel
 import com.chevstrap.rbx.ui.viewModels.settings.pages.ModsViewModel
 import com.chevstrap.rbx.utility.GamesHistoryStore
@@ -398,6 +399,24 @@ object LauncherHome {
             ),
             parentId = "fps_overlay_enabled"
         )
+
+        if (integrationsOnly) {
+            fragment.addSection(parent, "Device tools")
+            fragment.addButton(
+                NullUiRows.string(context, R.string.settings_game_controls_title),
+                NullUiRows.string(context, R.string.settings_game_controls_description),
+                parent,
+                MethodAction { fragment.startActivity(android.content.Intent(context, GameControlsActivity::class.java)) },
+                R.drawable.lucide_flag
+            )
+            fragment.addToggle(
+                "quick_access_enabled",
+                NullUiRows.string(context, R.string.settings_quick_access_title),
+                NullUiRows.string(context, R.string.settings_quick_access_description),
+                parent,
+                MethodPair(NullUiRows.chevstrapViewModel, ChevstrapViewModel::quickAccessEnabled)
+            )
+        }
 
         }
 
