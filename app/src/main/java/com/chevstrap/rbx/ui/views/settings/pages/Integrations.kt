@@ -318,10 +318,9 @@ object Integrations {
             ResourceManagerEx.getStringOrEmpty(context, R.string.settings_quick_access_description),
             parentLayout,
             MethodPair(NullUiRows.chevstrapViewModel, ChevstrapViewModel::quickAccessEnabled),
-            R.drawable.lucide_flag,
-            onToggle = { enabled ->
+            null,
+            onChanged = { enabled ->
                 if (enabled && !android.provider.Settings.canDrawOverlays(context)) {
-                    NullUiRows.chevstrapViewModel.quickAccessEnabled = false
                     runCatching {
                         fragment.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                             android.net.Uri.parse("package:${context.packageName}")))

@@ -74,6 +74,14 @@ class IntegrationsFragment : Fragment() {
         childDropdownMap.clear()
     }
 
+    override fun onResume() {
+        super.onResume()
+        val current = context ?: return
+        if (com.chevstrap.rbx.App.config.data.quickAccessEnabled && android.provider.Settings.canDrawOverlays(current)) {
+            com.chevstrap.rbx.integrations.QuickAccessOverlayService.start(current)
+        }
+    }
+
     private fun initialize(view: View) {
         linear1 = view.findViewById(R.id.linear1)
         textviewDesc = view.findViewById(R.id.textview_desc)
@@ -143,7 +151,8 @@ class IntegrationsFragment : Fragment() {
         description: String?,
         parent: LinearLayout,
         method: MethodPair<*, Boolean>?,
-        controlledParentId: String?
+        controlledParentId: String?,
+        onChanged: ((Boolean) -> Unit)? = null
     ) {
         method ?: return
 
@@ -180,6 +189,7 @@ class IntegrationsFragment : Fragment() {
 
         toggle.onToggleClick = ToggleResult.OnToggleClickListener { _, checked ->
             toggle.isChecked = checked
+            onChanged?.invoke(checked)
             propagateChildren(id)
         }
 
