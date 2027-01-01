@@ -210,7 +210,11 @@ object ScreenshotCropOverlay {
         val params = WindowManager.LayoutParams(width, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT).apply { gravity = Gravity.CENTER; x = 0; y = 0 }
+            PixelFormat.TRANSLUCENT).apply {
+            gravity = if (timeoutMs > 0L) Gravity.BOTTOM or Gravity.END else Gravity.CENTER
+            x = if (timeoutMs > 0L) margin else 0
+            y = if (timeoutMs > 0L) margin else 0
+        }
         return try {
             manager.addView(view, params)
             currentView = view

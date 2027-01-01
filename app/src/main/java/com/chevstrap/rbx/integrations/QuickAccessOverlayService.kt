@@ -27,7 +27,7 @@ class QuickAccessOverlayService : Service() {
     private var root: LinearLayout? = null
     private var params: WindowManager.LayoutParams? = null
     private var panel: LinearLayout? = null
-    private var sessionPanel: LinearLayout? = null
+    private var sessionPanel: View? = null
     private var sessionLabel: TextView? = null
     private var stopwatchLabel: TextView? = null
     private var hudSwitch: LauncherSampleUi.SwitchHolder? = null
@@ -56,7 +56,8 @@ class QuickAccessOverlayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (root == null) attach()
-        return START_STICKY
+        // Do not let Android recreate the floating window after the service is killed.
+        return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?) = null
@@ -81,7 +82,11 @@ class QuickAccessOverlayService : Service() {
             setImageResource(com.chevstrap.rbx.R.mipmap.ic_launcher)
             scaleType = ImageView.ScaleType.CENTER_CROP
             setPadding((5 * density).toInt(), (5 * density).toInt(), (5 * density).toInt(), (5 * density).toInt())
-            background = rounded(0xFF4F46E5.toInt(), 28f * density)
+            background = GradientDrawable().apply {
+                setColor(android.graphics.Color.BLACK)
+                cornerRadius = 28f * density
+                setStroke((2 * density).toInt().coerceAtLeast(1), android.graphics.Color.BLACK)
+            }
             clipToOutline = true
             elevation = 8f * density
         }
@@ -120,6 +125,12 @@ class QuickAccessOverlayService : Service() {
         addTool(tools, getString(com.chevstrap.rbx.R.string.session_start_stop)) { toggleStopwatch() }
         addTool(tools, getString(com.chevstrap.rbx.R.string.session_capture_screenshot)) { ScreenshotCaptureService.captureScreenshot(this) }
         addTool(tools, getString(com.chevstrap.rbx.R.string.session_open_full_tools)) { launch(com.chevstrap.rbx.ui.views.settings.pages.SessionToolsActivity::class.java) }
+        val toolsScroller = android.widget.ScrollView(this).apply {
+            visibility = View.GONE
+            isFillViewport = false
+            addView(tools)
+        }
+        tools.visibility = View.VISIBLE
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.END
@@ -127,7 +138,7 @@ class QuickAccessOverlayService : Service() {
             addView(toolPanel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = (6 * density).toInt()
             })
-            addView(tools, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            addView(toolsScroller, LinearLayout.LayoutParams((250 * density).toInt(), minOf((250 * density).toInt(), resources.displayMetrics.heightPixels / 2)).apply {
                 topMargin = (6 * density).toInt()
             })
         }
@@ -171,7 +182,7 @@ class QuickAccessOverlayService : Service() {
                         expanded = !expanded
                         if (!expanded) {
                             toolPanel.visibility = View.GONE
-                            tools.visibility = View.GONE
+                            toolsScroller.visibility = View.GONE
                             handler.removeCallbacks(sessionRefresh)
                         } else toolPanel.visibility = View.VISIBLE
                         runCatching { wm.updateViewLayout(container, layout) }
@@ -185,7 +196,7 @@ class QuickAccessOverlayService : Service() {
             wm.addView(container, layout)
             root = container
             panel = toolPanel
-            sessionPanel = tools
+            sessionPanel = toolsScroller
             params = layout
         } catch (_: Exception) { stopSelf() }
     }

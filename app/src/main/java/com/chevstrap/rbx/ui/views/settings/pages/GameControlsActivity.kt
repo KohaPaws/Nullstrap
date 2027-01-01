@@ -38,7 +38,14 @@ class GameControlsActivity : AppCompatActivity() {
 
     private fun render() {
         content.removeAllViews()
-        content.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_desc), 13f, FluentTheme.SUBTLE))
+        val header = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+        header.addView(LauncherSampleUi.smallButton(this, "‹") { finish() }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        header.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_title), 20f, FluentTheme.TEXT, true),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+        content.addView(header)
+        content.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_desc), 13f, FluentTheme.SUBTLE).apply {
+            setPadding(dp(4), dp(10), dp(4), dp(12))
+        })
         addToggle(
             getString(R.string.game_controls_enable),
             getString(R.string.game_controls_enable_desc),

@@ -50,7 +50,10 @@ class ScreenshotCaptureService : AccessibilityService() {
                     showToast(getString(R.string.screenshot_capture_failed))
                 }
             }, 20_000L)
-            beginCapture(token, previousQuickAccessVisibility)
+            // Let the overlay window be redrawn without the quick-access button before capture.
+            mainHandler.postDelayed({
+                if (captureInProgress && captureToken == token) beginCapture(token, previousQuickAccessVisibility)
+            }, 350L)
         }
     }
 
