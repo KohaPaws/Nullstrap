@@ -59,7 +59,6 @@ data class ConfigData(
     var fastFlagFolders: Map<String, String> = emptyMap(),
     var fastFlagNotes: Map<String, String> = emptyMap(),
     var quickAccessEnabled: Boolean = false,
-    var macros: List<MacroDefinition> = emptyList(),
     var gameControlsEnabled: Boolean = false,
     var gameControlBrightnessPercent: Int = -1,
     var gameControlRefreshRateHz: Int = 0,

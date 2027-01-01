@@ -65,8 +65,6 @@ class QuickAccessOverlayService : Service() {
         }
         addTool(toolPanel, getString(com.chevstrap.rbx.R.string.quick_access_open)) { launch(SettingsActivity::class.java) }
         addTool(toolPanel, getString(com.chevstrap.rbx.R.string.quick_access_session_tools)) { launch(com.chevstrap.rbx.ui.views.settings.pages.SessionToolsActivity::class.java) }
-        addTool(toolPanel, getString(com.chevstrap.rbx.R.string.quick_access_macros)) { launch(com.chevstrap.rbx.ui.views.settings.pages.MacroManagerActivity::class.java) }
-        addTool(toolPanel, getString(com.chevstrap.rbx.R.string.quick_access_stop_macro)) { MacroAccessibilityService.stop() }
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.END

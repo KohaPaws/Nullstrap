@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="macro_accessibility_service_label">Nullstrap macro runner</string>
-    <string name="macro_accessibility_service_description">Run user-created tap and swipe macros and capture screenshots when requested.</string>
+    <string name="screenshot_accessibility_service_label">Nullstrap screenshot capture</string>
+    <string name="screenshot_accessibility_service_description">Capture a screenshot when the user requests it.</string>
     <string name="settings_language_title">Language · %1$s</string>
     <string name="settings_language_description">Choose a language or follow the device language; English is the fallback.</string>
     <string name="language_auto">Auto (device language)</string>
@@ -17,11 +17,9 @@
     <string name="settings_game_controls_title">Android game controls</string>
     <string name="settings_game_controls_description">Optional, reversible brightness, Do Not Disturb, and Wi-Fi low-latency settings.</string>
     <string name="settings_quick_access_title">Floating quick-access button</string>
-    <string name="settings_quick_access_description">Show a draggable shortcut bubble for Nullstrap, session tools, and macros. Requires display-over-other-apps permission.</string>
+    <string name="settings_quick_access_description">Show a draggable shortcut bubble for Nullstrap and session tools. Requires display-over-other-apps permission.</string>
     <string name="quick_access_open">Open Nullstrap</string>
     <string name="quick_access_session_tools">Session tools</string>
-    <string name="quick_access_macros">Macros</string>
-    <string name="quick_access_stop_macro">Stop macro</string>
     <string name="diagnostics_title">Device diagnostics</string>
     <string name="diagnostics_device">Device: %1$s %2$s</string>
     <string name="diagnostics_android">Android: %1$s (API %2$d)</string>
@@ -67,7 +65,6 @@
     <string name="session_note_hint">Private note, stored on this device</string>
     <string name="session_save_note">Save note</string>
     <string name="session_note_saved">Note saved locally</string>
-    <string name="session_open_macros">Open macros and clicker</string>
     <string name="session_capture_screenshot">Capture screenshot</string>
     <string name="session_media_toggle">Play / pause media</string>
     <string name="session_close">Close</string>
@@ -84,25 +81,6 @@
     <string name="session_countdown_notification_body">Your Nullstrap countdown has finished.</string>
     <string name="session_android10_required">Android 10 or newer is required.</string>
     <string name="session_media_unavailable">No active media session accepted the command</string>
-    <string name="macro_manager_title">Macros and clicker</string>
-    <string name="macro_accessibility_help">Macros use Android Accessibility to send gestures. Enable the Nullstrap macro runner before running them.</string>
-    <string name="macro_create">Create macro</string>
-    <string name="macro_create_clicker">Create clicker</string>
-    <string name="macro_import_clipboard">Import macro JSON from clipboard</string>
-    <string name="macro_stop">Stop running macro</string>
-    <string name="macro_saved">Saved macros</string>
-    <string name="macro_empty">No macros saved yet.</string>
-    <string name="macro_new_title">New macro</string>
-    <string name="macro_name_hint">Macro name</string>
-    <string name="macro_continue">Continue</string>
-    <string name="macro_add_tap">Add tap</string>
-    <string name="macro_add_swipe">Add swipe</string>
-    <string name="macro_add_delay">Add delay</string>
-    <string name="macro_set_repeat">Set repeat count</string>
-    <string name="macro_save">Save macro</string>
-    <string name="macro_run">Run macro</string>
-    <string name="macro_share_json">Share JSON</string>
-    <string name="macro_delete">Delete macro</string>
     <string name="server_browser_title">Public servers · %1$s</string>
     <string name="server_browser_loading">Loading public servers…</string>
     <string name="server_browser_ping">%1$d ms</string>

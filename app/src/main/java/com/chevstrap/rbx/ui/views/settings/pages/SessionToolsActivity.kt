@@ -23,7 +23,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.chevstrap.rbx.App
-import com.chevstrap.rbx.integrations.MacroAccessibilityService
+import com.chevstrap.rbx.integrations.ScreenshotCaptureService
 import com.chevstrap.rbx.integrations.SessionToolsStore
 import com.chevstrap.rbx.ui.components.FluentTheme
 import com.chevstrap.rbx.ui.views.customDialogs.FluentDialog
@@ -88,8 +88,7 @@ class SessionToolsActivity : AppCompatActivity() {
             getSharedPreferences("session_tools", Context.MODE_PRIVATE).edit().putString("note", noteInput?.text?.toString().orEmpty().take(4000)).apply()
             android.widget.Toast.makeText(this, getString(com.chevstrap.rbx.R.string.session_note_saved), android.widget.Toast.LENGTH_SHORT).show()
         })
-        root.addView(button(getString(com.chevstrap.rbx.R.string.session_open_macros)) { startActivity(android.content.Intent(this, MacroManagerActivity::class.java)) })
-        root.addView(button(getString(com.chevstrap.rbx.R.string.session_capture_screenshot)) { MacroAccessibilityService.captureScreenshot(this) })
+        root.addView(button(getString(com.chevstrap.rbx.R.string.session_capture_screenshot)) { ScreenshotCaptureService.captureScreenshot(this) })
         root.addView(button(getString(com.chevstrap.rbx.R.string.session_media_toggle)) { toggleMedia() })
         root.addView(button(getString(com.chevstrap.rbx.R.string.session_close)) { finish() })
     }
