@@ -146,7 +146,9 @@ object FpsMonitor {
 
         val now = System.currentTimeMillis()
         val details = PerformanceHudRules.formatDetails(readBatteryPercent(context), ExperienceSessionBus.activeSessionElapsedMillis())
-        val rootAvailable = config.useRootAccess && runCatching { RootShell.isRootGranted() }.getOrDefault(false)
+        val rootAvailable = runCatching {
+            RootShell.isRootGranted() && (config.useRootAccess || com.chevstrap.rbx.utility.PrivilegedShell.isGranted())
+        }.getOrDefault(false)
         val sessionActiveBeforeProcessCheck = ExperienceSessionBus.hasActiveSession()
         val graceExpired = synchronized(lock) { noGameSince > 0L && now - noGameSince >= SESSION_LOSS_GRACE_MS }
         if (!graceExpired && (rootAvailable || sessionActiveBeforeProcessCheck)) FpsOverlay.show(context, null, details, config.fpsOverlayPosition)
@@ -393,7 +395,7 @@ object FpsMonitor {
         }
 
         val fps = (samples.size - 1) * NANOS_PER_SECOND / span.toDouble()
-        return if (fps in 1.0..240.0) {
+        return if (fps in 1.0..300.0) {
             String.format(Locale.US, "%.1f", fps)
         } else {
             null

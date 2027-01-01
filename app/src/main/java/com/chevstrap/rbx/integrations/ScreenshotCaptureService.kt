@@ -3,18 +3,19 @@ package com.chevstrap.rbx.integrations
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityService.ScreenshotResult
 import android.accessibilityservice.AccessibilityService.TakeScreenshotCallback
-import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
+import android.os.Handler
+import android.os.Looper
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
-import java.io.File
-import java.io.FileOutputStream
+import com.chevstrap.rbx.R
+import com.chevstrap.rbx.ui.ScreenshotCropOverlay
+import com.chevstrap.rbx.utility.ScreenshotStore
+import java.util.concurrent.Executors
 
 class ScreenshotCaptureService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
@@ -32,42 +33,51 @@ class ScreenshotCaptureService : AccessibilityService() {
 
     private fun capture() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            Toast.makeText(this, "Screenshot capture requires Android 11 or newer.", Toast.LENGTH_LONG).show()
+            showToast(getString(R.string.screenshot_android11_required))
             return
         }
-        takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
-            override fun onSuccess(screenshot: ScreenshotResult) {
-                val hardware = screenshot.hardwareBuffer
-                val bitmap = try { Bitmap.wrapHardwareBuffer(hardware, screenshot.colorSpace)?.copy(Bitmap.Config.ARGB_8888, false) } finally { hardware.close() }
-                if (bitmap == null) { Toast.makeText(this@ScreenshotCaptureService, "Could not capture the screen.", Toast.LENGTH_SHORT).show(); return }
-                val name = "Nullstrap-${System.currentTimeMillis()}.png"
-                val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val values = ContentValues().apply {
-                        put(MediaStore.Images.Media.DISPLAY_NAME, name)
-                        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                        put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Nullstrap")
+        try {
+            takeScreenshot(Display.DEFAULT_DISPLAY, captureExecutor, object : TakeScreenshotCallback {
+                override fun onSuccess(screenshot: ScreenshotResult) {
+                    var wrapped: Bitmap? = null
+                    var copy: Bitmap? = null
+                    try {
+                        val hardware = screenshot.hardwareBuffer
+                        try {
+                            wrapped = Bitmap.wrapHardwareBuffer(hardware, screenshot.colorSpace)
+                            copy = wrapped?.copy(Bitmap.Config.ARGB_8888, false)
+                        } finally {
+                            runCatching { hardware.close() }
+                        }
+                        val bitmap = copy ?: throw IllegalStateException("Could not decode the captured screen.")
+                        val uri = ScreenshotStore.saveBitmap(applicationContext, bitmap)
+                            ?: throw IllegalStateException("Could not save the screenshot.")
+                        mainHandler.post { ScreenshotCropOverlay.show(applicationContext, uri.toString()) }
+                    } catch (error: Throwable) {
+                        showToast(error.message?.takeIf { it.isNotBlank() } ?: getString(R.string.screenshot_capture_failed))
+                    } finally {
+                        runCatching { copy?.recycle() }
+                        if (wrapped !== copy) runCatching { wrapped?.recycle() }
                     }
-                    val uri = runCatching { contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) }.getOrNull()
-                    uri?.let { target -> runCatching { contentResolver.openOutputStream(target)?.use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } == true }.getOrDefault(false) } == true
-                } else {
-                    val directory = getExternalFilesDir(Environment.DIRECTORY_PICTURES)?.resolve("Nullstrap")
-                    runCatching {
-                        if (directory?.exists() != true) directory?.mkdirs()
-                        directory?.let { folder -> FileOutputStream(File(folder, name)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } } == true
-                    }.getOrDefault(false)
                 }
-                bitmap.recycle()
-                Toast.makeText(this@ScreenshotCaptureService, if (saved) "Screenshot saved to Pictures/Nullstrap" else "Could not save screenshot", Toast.LENGTH_SHORT).show()
-            }
 
-            override fun onFailure(errorCode: Int) {
-                Toast.makeText(this@ScreenshotCaptureService, "Screenshot failed (code $errorCode).", Toast.LENGTH_SHORT).show()
-            }
-        })
+                override fun onFailure(errorCode: Int) {
+                    showToast(getString(R.string.screenshot_capture_failed))
+                }
+            })
+        } catch (error: Throwable) {
+            showToast(error.message?.takeIf { it.isNotBlank() } ?: getString(R.string.screenshot_capture_failed))
+        }
+    }
+
+    private fun showToast(message: String) {
+        mainHandler.post { Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show() }
     }
 
     companion object {
         @Volatile private var instance: ScreenshotCaptureService? = null
+        private val captureExecutor = Executors.newSingleThreadExecutor()
+        private val mainHandler = Handler(Looper.getMainLooper())
 
         fun captureScreenshot(context: Context) {
             instance?.capture() ?: context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

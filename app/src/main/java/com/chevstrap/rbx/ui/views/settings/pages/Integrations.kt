@@ -9,7 +9,9 @@ import com.chevstrap.rbx.enums.OverlayPosition
 import com.chevstrap.rbx.extensions.ResourceManagerEx
 import com.chevstrap.rbx.ui.viewModels.MethodAction
 import com.chevstrap.rbx.ui.viewModels.MethodPair
+import com.chevstrap.rbx.ui.viewModels.settings.pages.ChevstrapViewModel
 import com.chevstrap.rbx.ui.viewModels.settings.pages.IntegrationsViewModel
+import com.chevstrap.rbx.integrations.QuickAccessOverlayService
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -301,6 +303,32 @@ object Integrations {
                 IntegrationsViewModel::discordVerifiedCustomPresenceOnly
             ),
             "discord_allow_custom_presence"
+        )
+
+        fragment.addSection(parentLayout, "Device tools")
+        fragment.addButton(
+            ResourceManagerEx.getStringOrEmpty(context, R.string.settings_game_controls_title),
+            ResourceManagerEx.getStringOrEmpty(context, R.string.settings_game_controls_description),
+            parentLayout,
+            MethodAction { fragment.startActivity(android.content.Intent(context, GameControlsActivity::class.java)) }
+        )
+        fragment.addToggle(
+            "quick_access_enabled",
+            ResourceManagerEx.getStringOrEmpty(context, R.string.settings_quick_access_title),
+            ResourceManagerEx.getStringOrEmpty(context, R.string.settings_quick_access_description),
+            parentLayout,
+            MethodPair(NullUiRows.chevstrapViewModel, ChevstrapViewModel::quickAccessEnabled),
+            R.drawable.lucide_flag,
+            onToggle = { enabled ->
+                if (enabled && !android.provider.Settings.canDrawOverlays(context)) {
+                    NullUiRows.chevstrapViewModel.quickAccessEnabled = false
+                    runCatching {
+                        fragment.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            android.net.Uri.parse("package:${context.packageName}")))
+                    }
+                } else if (enabled) QuickAccessOverlayService.start(context)
+                else QuickAccessOverlayService.stop(context)
+            }
         )
 
     }

@@ -5,6 +5,13 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class PerformanceHudRulesTest {
+    @Test fun parsesAndDisplaysDecimalFpsSamples() {
+        assertEquals(60.0, PerformanceHudRules.parseFps("60.0")!!, 0.01)
+        assertEquals("60", PerformanceHudRules.formatFps("60.0"))
+        assertEquals("244", PerformanceHudRules.formatFps("244.0"))
+        assertNull(PerformanceHudRules.parseFps("--"))
+    }
+
     @Test fun formatsSessionTimeAcrossMinutesAndHours() {
         assertNull(PerformanceHudRules.formatSessionDuration(null))
         assertNull(PerformanceHudRules.formatSessionDuration(-1))

@@ -18,6 +18,7 @@ import com.chevstrap.rbx.R
 import com.chevstrap.rbx.enums.OverlayPosition
 import com.chevstrap.rbx.ui.components.FluentTheme
 import com.chevstrap.rbx.ui.views.settings.pages.LauncherSampleUi
+import com.chevstrap.rbx.utility.PerformanceHudRules
 
 object FpsOverlay {
 
@@ -125,14 +126,14 @@ object FpsOverlay {
     }
 
     private fun render(fpsText: String?, details: String?) {
-        val fps = fpsText?.toIntOrNull()
+        val fps = PerformanceHudRules.parseFps(fpsText)
         val color = when {
             fps == null -> FluentTheme.SUBTLE
             fps >= 55 -> FluentTheme.SUCCESS
             fps >= 30 -> FluentTheme.WARNING
             else -> FluentTheme.DANGER
         }
-        currentValue?.text = fps?.toString() ?: "--"
+        currentValue?.text = PerformanceHudRules.formatFps(fpsText) ?: "--"
         currentValue?.setTextColor(if (fps == null) FluentTheme.SUBTLE.toColorInt() else FluentTheme.TEXT.toColorInt())
         currentIcon?.imageTintList = ColorStateList.valueOf(color.toColorInt())
         currentDetails?.text = details.orEmpty()

@@ -107,6 +107,9 @@
 			android:theme="@style/AppTheme.NoActionBar" />
 		<activity android:name=".ui.views.settings.pages.SessionToolsActivity" android:exported="false" android:theme="@style/AppTheme.SessionToolsDialog" />
 		<activity android:name=".ui.views.settings.pages.GameControlsActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
+		<activity android:name=".ui.views.settings.pages.ScreenshotGalleryActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
+		<activity android:name=".ui.views.settings.pages.ScreenshotCropActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
+		<activity android:name=".ui.views.settings.pages.DeviceDiagnosticsActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
 
 		<receiver
 			android:name=".NotificationReceiver"

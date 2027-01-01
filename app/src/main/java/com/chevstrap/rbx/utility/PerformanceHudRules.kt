@@ -3,6 +3,10 @@ package com.chevstrap.rbx.utility
 import java.util.Locale
 
 internal object PerformanceHudRules {
+    fun parseFps(raw: String?): Double? = raw?.toDoubleOrNull()?.takeIf { it.isFinite() && it in 1.0..300.0 }
+
+    fun formatFps(raw: String?): String? = parseFps(raw)?.let { String.format(Locale.ROOT, "%.0f", it) }
+
     fun formatSessionDuration(elapsedMillis: Long?): String? {
         if (elapsedMillis == null || elapsedMillis < 0L) return null
         val totalSeconds = elapsedMillis / 1_000L

@@ -121,22 +121,7 @@ class SettingsHomeFragment : Fragment() {
     }
 
     fun showDeviceDiagnostics() {
-        val appContext = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch {
-            val report = withContext(Dispatchers.IO) { com.chevstrap.rbx.utility.DeviceDiagnostics.report(appContext) }
-            if (!isAdded) return@launch
-            val body = LauncherSampleUi.label(requireContext(), report, 13f, FluentTheme.TEXT).apply {
-                typeface = android.graphics.Typeface.MONOSPACE
-                setPadding(LauncherSampleUi.px(context, 24f), 0, LauncherSampleUi.px(context, 24f), LauncherSampleUi.px(context, 18f))
-                setTextIsSelectable(true)
-            }
-            FluentDialog.showContent(requireActivity(), getString(R.string.diagnostics_title), body, getString(R.string.diagnostics_copy), secondaryText = getString(R.string.diagnostics_close), onPrimary = {
-                val clipboard = requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Nullstrap diagnostics", report))
-                android.widget.Toast.makeText(requireContext(), getString(R.string.diagnostics_copied), android.widget.Toast.LENGTH_SHORT).show()
-                true
-            })
-        }
+        startActivity(android.content.Intent(requireContext(), DeviceDiagnosticsActivity::class.java))
     }
 
     fun showLanguagePicker() {
