@@ -222,9 +222,11 @@
     <string name="screenshots_close">Schließen</string>
     <string name="screenshots_crop_title">Screenshot zuschneiden</string>
     <string name="screenshots_crop_hint">Im Rahmen ziehen, um ihn zu verschieben; an einer Ecke ziehen, um ihn zu skalieren.</string>
+    <string name="screenshots_loading">Screenshot wird geladen…</string>
     <string name="screenshots_crop_save">Zugeschnittene Kopie speichern</string>
     <string name="screenshots_crop_saved">Zugeschnittener Screenshot gespeichert.</string>
     <string name="screenshots_crop_failed">Ausschnitt konnte nicht gespeichert werden.</string>
+    <string name="screenshots_original_delete_failed">Der Ausschnitt wurde gespeichert, aber das Original konnte nicht gelöscht werden.</string>
     <string name="screenshots_title">Gespeicherte Screenshots</string>
     <string name="screenshots_select_all">Alle auswählen</string>
     <string name="screenshots_select_none">Auswahl aufheben</string>

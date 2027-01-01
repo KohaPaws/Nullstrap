@@ -222,9 +222,11 @@
     <string name="screenshots_close">Fermer</string>
     <string name="screenshots_crop_title">Recadrer la capture</string>
     <string name="screenshots_crop_hint">Faites glisser l’intérieur du cadre pour le déplacer ou un coin pour le redimensionner.</string>
+    <string name="screenshots_loading">Chargement de la capture…</string>
     <string name="screenshots_crop_save">Enregistrer une copie recadrée</string>
     <string name="screenshots_crop_saved">Capture recadrée enregistrée.</string>
     <string name="screenshots_crop_failed">Impossible d’enregistrer le recadrage.</string>
+    <string name="screenshots_original_delete_failed">Le recadrage a été enregistré, mais l’original n’a pas pu être supprimé.</string>
     <string name="screenshots_title">Captures enregistrées</string>
     <string name="screenshots_select_all">Tout sélectionner</string>
     <string name="screenshots_select_none">Effacer la sélection</string>

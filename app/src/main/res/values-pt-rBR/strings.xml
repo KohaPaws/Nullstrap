@@ -222,9 +222,11 @@
     <string name="screenshots_close">Fechar</string>
     <string name="screenshots_crop_title">Recortar captura</string>
     <string name="screenshots_crop_hint">Arraste dentro da caixa para movê-la ou arraste um canto para redimensionar.</string>
+    <string name="screenshots_loading">Carregando captura…</string>
     <string name="screenshots_crop_save">Salvar cópia recortada</string>
     <string name="screenshots_crop_saved">Captura recortada salva.</string>
     <string name="screenshots_crop_failed">Não foi possível salvar o recorte.</string>
+    <string name="screenshots_original_delete_failed">O recorte foi salvo, mas não foi possível excluir o original.</string>
     <string name="screenshots_title">Capturas salvas</string>
     <string name="screenshots_select_all">Selecionar tudo</string>
     <string name="screenshots_select_none">Limpar seleção</string>

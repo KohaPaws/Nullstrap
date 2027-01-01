@@ -139,7 +139,7 @@ class ScreenshotGalleryActivity : AppCompatActivity() {
     }
 
     private fun openCrop(item: StoredScreenshot) {
-        startActivity(android.content.Intent(this, ScreenshotCropActivity::class.java).putExtra(ScreenshotCropActivity.EXTRA_SCREENSHOT_URI, item.uri.toString()))
+        com.chevstrap.rbx.ui.ScreenshotCropOverlay.openCrop(this, item.uri.toString()) { refresh() }
     }
 
     private fun confirmDelete(item: StoredScreenshot) {

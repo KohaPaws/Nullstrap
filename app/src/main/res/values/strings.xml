@@ -32,9 +32,11 @@
     <string name="screenshots_close">Close</string>
     <string name="screenshots_crop_title">Crop screenshot</string>
     <string name="screenshots_crop_hint">Drag inside the box to move it, or drag a corner to resize.</string>
+    <string name="screenshots_loading">Loading screenshot…</string>
     <string name="screenshots_crop_save">Save cropped copy</string>
     <string name="screenshots_crop_saved">Cropped screenshot saved.</string>
     <string name="screenshots_crop_failed">Could not save the crop.</string>
+    <string name="screenshots_original_delete_failed">The crop was saved, but the original could not be deleted.</string>
     <string name="screenshots_title">Saved screenshots</string>
     <string name="screenshots_select_all">Select all</string>
     <string name="screenshots_select_none">Clear selection</string>
