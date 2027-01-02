@@ -27,10 +27,10 @@ class GameControlsActivity : AppCompatActivity() {
         title = getString(R.string.game_controls_title)
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(24))
-            setBackgroundColor(FluentTheme.SURFACE.toColorInt())
+            setPadding(dp(16), dp(16), dp(16), dp(24))
+            setBackgroundColor(FluentTheme.BG.toColorInt())
         }
-        setContentView(android.widget.ScrollView(this).apply { addView(content) })
+        setContentView(android.widget.ScrollView(this).apply { isFillViewport = true; addView(content) })
         render()
     }
 
@@ -44,9 +44,15 @@ class GameControlsActivity : AppCompatActivity() {
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
         content.addView(header)
         content.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_desc), 13f, FluentTheme.SUBTLE).apply {
+            maxLines = Int.MAX_VALUE
+            ellipsize = null
             setPadding(dp(4), dp(10), dp(4), dp(12))
         })
+        content.addView(LauncherSampleUi.sectionTitle(this, getString(R.string.game_controls_title)))
+        val controls = LauncherSampleUi.group(this)
+        content.addView(controls, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addToggle(
+            controls,
             getString(R.string.game_controls_enable),
             getString(R.string.game_controls_enable_desc),
             App.config.data.gameControlsEnabled
@@ -54,15 +60,11 @@ class GameControlsActivity : AppCompatActivity() {
             App.config.data.gameControlsEnabled = enabled
             saveAndApply()
         }
-        addBrightnessControl()
-        content.addView(LauncherSampleUi.smallButton(this, getString(R.string.game_controls_grant_brightness)) {
-            requestWriteSettings()
-        }.apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(4) } })
-        content.addView(LauncherSampleUi.smallButton(this, refreshLabel()) { chooseRefreshRate() }.apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(6) }
-        })
+        addBrightnessControl(controls)
+        addAction(controls, getString(R.string.game_controls_grant_brightness)) { requestWriteSettings() }
+        addAction(controls, refreshLabel()) { chooseRefreshRate() }
         val notifications = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        addToggle(getString(R.string.game_controls_dnd), getString(R.string.game_controls_dnd_desc), App.config.data.gameControlDndEnabled) { enabled ->
+        addToggle(controls, getString(R.string.game_controls_dnd), getString(R.string.game_controls_dnd_desc), App.config.data.gameControlDndEnabled) { enabled ->
             if (enabled && !notifications.isNotificationPolicyAccessGranted) {
                 App.config.data.gameControlDndEnabled = false
                 runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
@@ -72,7 +74,7 @@ class GameControlsActivity : AppCompatActivity() {
                 saveAndApply()
             }
         }
-        addToggle(getString(R.string.game_controls_wifi), getString(R.string.game_controls_wifi_desc), App.config.data.gameControlLowLatencyWifiEnabled) { enabled ->
+        addToggle(controls, getString(R.string.game_controls_wifi), getString(R.string.game_controls_wifi_desc), App.config.data.gameControlLowLatencyWifiEnabled) { enabled ->
             if (enabled && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                 App.config.data.gameControlLowLatencyWifiEnabled = false
                 android.widget.Toast.makeText(this, getString(R.string.session_android10_required), android.widget.Toast.LENGTH_SHORT).show()
@@ -82,25 +84,36 @@ class GameControlsActivity : AppCompatActivity() {
                 saveAndApply()
             }
         }
-        content.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_note), 11f, FluentTheme.SUBTLE).apply { setPadding(dp(8), dp(8), dp(8), dp(10)) })
+        content.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_note), 11f, FluentTheme.SUBTLE).apply {
+            maxLines = Int.MAX_VALUE
+            ellipsize = null
+            setPadding(dp(8), dp(8), dp(8), dp(10))
+        })
     }
 
-    private fun addToggle(title: String, subtitle: String, checked: Boolean, onChanged: (Boolean) -> Unit) {
+    private fun addToggle(parent: LinearLayout, title: String, subtitle: String, checked: Boolean, onChanged: (Boolean) -> Unit) {
         val holder = LauncherSampleUi.switch(this, checked, onChanged)
-        content.addView(LauncherSampleUi.row(this, title, subtitle, R.drawable.lucide_flag, holder.view, {
+        LauncherSampleUi.addCardRow(parent, LauncherSampleUi.row(this, title, subtitle, R.drawable.lucide_settings, holder.view, {
             holder.setChecked(!holder.isChecked)
         }))
     }
 
-    private fun addBrightnessControl() {
+    private fun addAction(parent: LinearLayout, title: String, action: () -> Unit) {
+        LauncherSampleUi.addCardRow(parent, LauncherSampleUi.row(this, title, null, R.drawable.lucide_settings,
+            LauncherSampleUi.chevron(this), action))
+    }
+
+    private fun addBrightnessControl(parent: LinearLayout) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(8))
-            background = LauncherSampleUi.rounded(this@GameControlsActivity, FluentTheme.SURFACE_2, FluentTheme.CARD_RADIUS, FluentTheme.BORDER_STRONG)
+            setPadding(dp(12), dp(10), dp(12), dp(8))
         }
         val label = LauncherSampleUi.label(this, brightnessText(), 13f, FluentTheme.TEXT, true)
         card.addView(label)
-        card.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_brightness), 11f, FluentTheme.SUBTLE))
+        card.addView(LauncherSampleUi.label(this, getString(R.string.game_controls_brightness), 11f, FluentTheme.MUTED).apply {
+            maxLines = Int.MAX_VALUE
+            ellipsize = null
+        })
         card.addView(SeekBar(this).apply {
             max = 100
             progress = App.config.data.gameControlBrightnessPercent.coerceIn(0, 100)
@@ -115,7 +128,7 @@ class GameControlsActivity : AppCompatActivity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar?) { saveAndApply() }
             })
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)))
-        content.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10); bottomMargin = dp(8) })
+        LauncherSampleUi.addCardRow(parent, card)
     }
 
     private fun requestWriteSettings() {
