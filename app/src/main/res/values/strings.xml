@@ -118,7 +118,7 @@
     <string name="session_android10_required">Android 10 or newer is required.</string>
     <string name="session_media_unavailable">No active media session accepted the command</string>
     <string name="session_back_to_shortcuts">Back to shortcuts</string>
-    <string name="session_open_full_tools">More session tools</string>
+    <string name="quick_access_disable">Disable floating quick access</string>
     <string name="server_browser_title">Public servers · %1$s</string>
     <string name="server_browser_loading">Loading public servers…</string>
     <string name="server_browser_ping">%1$d ms</string>

@@ -131,7 +131,7 @@
     <string name="session_android10_required">Se requiere Android 10 o posterior.</string>
     <string name="session_media_unavailable">Ninguna sesión multimedia activa aceptó el comando</string>
     <string name="session_back_to_shortcuts">Volver a los accesos</string>
-    <string name="session_open_full_tools">Más herramientas de sesión</string>
+    <string name="quick_access_disable">Desactivar acceso rápido flotante</string>
     <string name="screenshot_accessibility_service_label">Captura de pantalla de Nullstrap</string>
     <string name="screenshot_accessibility_service_description">Captura una pantalla cuando lo solicita el usuario.</string>
     <string name="server_browser_title">Servidores públicos · %1$s</string>

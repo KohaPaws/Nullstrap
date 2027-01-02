@@ -131,7 +131,7 @@
     <string name="session_android10_required">Android 10 oder neuer ist erforderlich.</string>
     <string name="session_media_unavailable">Keine aktive Mediensitzung hat den Befehl angenommen</string>
     <string name="session_back_to_shortcuts">Zurück zu den Kurzbefehlen</string>
-    <string name="session_open_full_tools">Weitere Sitzungstools</string>
+    <string name="quick_access_disable">Schwebenden Schnellzugriff deaktivieren</string>
     <string name="screenshot_accessibility_service_label">Nullstrap-Bildschirmaufnahme</string>
     <string name="screenshot_accessibility_service_description">Erstellt auf Anfrage des Nutzers ein Bildschirmfoto.</string>
     <string name="server_browser_title">Öffentliche Server · %1$s</string>

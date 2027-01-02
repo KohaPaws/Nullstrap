@@ -124,7 +124,11 @@ class QuickAccessOverlayService : Service() {
         ))
         addTool(tools, getString(com.chevstrap.rbx.R.string.session_start_stop)) { toggleStopwatch() }
         addTool(tools, getString(com.chevstrap.rbx.R.string.session_capture_screenshot)) { ScreenshotCaptureService.captureScreenshot(this) }
-        addTool(tools, getString(com.chevstrap.rbx.R.string.session_open_full_tools)) { launch(com.chevstrap.rbx.ui.views.settings.pages.SessionToolsActivity::class.java) }
+        addTool(tools, getString(com.chevstrap.rbx.R.string.quick_access_disable)) {
+            App.config.data.quickAccessEnabled = false
+            App.saveConfigIfChanged()
+            QuickAccessOverlayService.stop(this)
+        }
         val toolsScroller = android.widget.ScrollView(this).apply {
             visibility = View.GONE
             isFillViewport = false
