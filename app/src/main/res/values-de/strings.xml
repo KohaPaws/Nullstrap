@@ -181,6 +181,7 @@
     <string name="fflag_dismiss">Schließen</string>
     <string name="fflag_saved_applied_title">Gespeichert / angewendet</string>
     <string name="fflag_section_applied">Angewendete FastFlags</string>
+    <string name="fflag_section_others">Sonstiges</string>
     <string name="fflag_saved_applied_description">%1$s. Ziel: %2$s; Roblox wird nach der Anwendung zwangsweise beendet.</string>
     <string name="fflag_safe_confirm_title">Ohne FastFlags starten?</string>
     <string name="fflag_safe_confirm_body">Roblox wird beendet und ohne die aktuelle FFlag-Datei gestartet. Deine gespeicherten Einstellungen bleiben erhalten und werden beim nächsten normalen Start angewendet.</string>

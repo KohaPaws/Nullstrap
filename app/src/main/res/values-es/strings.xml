@@ -181,6 +181,7 @@
     <string name="fflag_dismiss">Descartar</string>
     <string name="fflag_saved_applied_title">Guardado / aplicado</string>
     <string name="fflag_section_applied">FastFlags aplicadas</string>
+    <string name="fflag_section_others">Otros</string>
     <string name="fflag_saved_applied_description">%1$s. Destino: %2$s; Roblox se fuerza a detener tras aplicar.</string>
     <string name="fflag_safe_confirm_title">¿Iniciar sin FastFlags?</string>
     <string name="fflag_safe_confirm_body">Roblox se cerrará y se iniciará sin el archivo FFlag actual. Los ajustes guardados se mantienen y se aplicarán en el siguiente inicio normal.</string>

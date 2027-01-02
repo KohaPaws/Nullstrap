@@ -170,6 +170,7 @@
     <string name="fflag_dismiss">Dismiss</string>
     <string name="fflag_saved_applied_title">Saved / applied</string>
     <string name="fflag_section_applied">Applied FastFlags</string>
+    <string name="fflag_section_others">Others</string>
     <string name="fflag_saved_applied_description">%1$s. Target: %2$s; Roblox is force-stopped after applying.</string>
     <string name="fflag_safe_confirm_title">Launch without FastFlags?</string>
     <string name="fflag_safe_confirm_body">Roblox will be force-stopped and started without the currently applied FFlag file. Your saved settings stay intact and can be applied on the next normal launch.</string>

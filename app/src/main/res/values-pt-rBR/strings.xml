@@ -181,6 +181,7 @@
     <string name="fflag_dismiss">Dispensar</string>
     <string name="fflag_saved_applied_title">Salvo / aplicado</string>
     <string name="fflag_section_applied">FastFlags aplicadas</string>
+    <string name="fflag_section_others">Outros</string>
     <string name="fflag_saved_applied_description">%1$s. Destino: %2$s; o Roblox é encerrado à força após a aplicação.</string>
     <string name="fflag_safe_confirm_title">Iniciar sem FastFlags?</string>
     <string name="fflag_safe_confirm_body">O Roblox será encerrado e iniciado sem o arquivo FFlag atual. As configurações salvas permanecem e podem ser aplicadas no próximo início normal.</string>

@@ -181,6 +181,7 @@
     <string name="fflag_dismiss">Ignorer</string>
     <string name="fflag_saved_applied_title">Enregistré / appliqué</string>
     <string name="fflag_section_applied">FastFlags appliqués</string>
+    <string name="fflag_section_others">Autres</string>
     <string name="fflag_saved_applied_description">%1$s. Cible : %2$s ; Roblox est forcé à s’arrêter après l’application.</string>
     <string name="fflag_safe_confirm_title">Lancer sans FastFlags ?</string>
     <string name="fflag_safe_confirm_body">Roblox sera arrêté puis lancé sans le fichier FFlag actuel. Vos réglages restent enregistrés et seront appliqués au prochain démarrage normal.</string>
